@@ -30,9 +30,9 @@ func import_appendage(path : String):
 
 func check_type(path, image_data, spawn):
 	var apng_test = AImgIOAPNGImporter.load_from_file(path)
-	if path.get_extension() == "gif":
+	if path.get_extension().to_lower() == "gif":
 		ImageTextureLoaderManager.import_gif(path, image_data)
-	elif apng_test != ["No frames", null]:
+	elif apng_test[1] is Array:
 		ImageTextureLoaderManager.import_apng_sprite(path, image_data)
 	else:
 		var warn : bool = false
@@ -47,11 +47,11 @@ func check_type(path, image_data, spawn):
 
 func add_normal(path):
 	var image_data :ImageData = ImageData.new()
-	if path.get_extension() == "gif":
+	if path.get_extension().to_lower() == "gif":
 		ImageTextureLoaderManager.import_gif(path , image_data)
 	else:
 		var apng_test = AImgIOAPNGImporter.load_from_file(path)
-		if apng_test != ["No frames", null]:
+		if apng_test[1] is Array:
 			ImageTextureLoaderManager.import_apng_sprite(path , image_data)
 		else:
 			var img = Image.load_from_file(path)
@@ -93,7 +93,7 @@ func replace_texture(path : String):
 		
 	else:
 		var apng_test = AImgIOAPNGImporter.load_from_file(path)
-		if apng_test != ["No frames", null]:
+		if apng_test[1] is Array:
 			ImageTextureLoaderManager.import_apng_sprite(path, image_data)
 			Global.held_sprites[0].referenced_data_normal = null
 			Global.held_sprites[0].used_image_id_normal = 0

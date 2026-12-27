@@ -262,7 +262,7 @@ func follow_position_calculations(dir : Vector2, m_dist : Vector2 = Vector2.ZERO
 	if actor.get_value("snap_pos"):
 		if !is_zero_approx(dir.x) :
 			target_pos.x =  lerp(target_pos.x, x, actor.get_value("mouse_delay"))
-		if is_zero_approx(dir.y):
+		if !is_zero_approx(dir.y):
 			target_pos.y = lerp(target_pos.y, y, actor.get_value("mouse_delay"))
 	else:
 		var t = Vector2(x, y)

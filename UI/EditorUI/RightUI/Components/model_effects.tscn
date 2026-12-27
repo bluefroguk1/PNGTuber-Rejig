@@ -221,4 +221,4 @@ step = 0.01
 [connection signal="color_changed" from="PanelContainer/TabContainer/Grid4/EffectColor2" to="." method="_on_effect_color_2_color_changed"]
 [connection signal="value_changed" from="PanelContainer/TabContainer/Grid5/RollSpeed" to="." method="_on_roll_speed_value_changed"]
 [connection signal="value_changed" from="PanelContainer/TabContainer/Grid5/RollSize" to="." method="_on_roll_size_value_changed"]
-[connection signal="value_changed" from="PanelContainer/TabContainer/Grid5/Aberration" to="." method="_on_roll_size_value_changed"]
+[connection signal="value_changed" from="PanelContainer/TabContainer/Grid5/Aberration" to="." method="_on_aberration_value_changed"]

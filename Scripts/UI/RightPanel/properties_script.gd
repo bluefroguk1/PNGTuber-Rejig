@@ -187,10 +187,10 @@ func _on_color_picker_button_color_changed(color: Color) -> void:
 	if should_change:
 		var undo_redo_data : Array = []
 		for i in Global.held_sprites:
-			var d = submit_to_undo_redo_manager(i, "modulate", Global.current_state, i.sprite_data.colored , color)
+			var d = submit_to_undo_redo_manager(i, "colored", Global.current_state, i.sprite_data.colored , color)
 			i.modulate = color
 			i.sprite_data.colored = color
-			StateButton.multi_edit(color, "modulate", i, i.states)
+			StateButton.multi_edit(color, "colored", i, i.states)
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
 		UndoRedoManager.push_data(undo_redo_data)
@@ -250,7 +250,7 @@ func _on_rot_spin_box_value_changed(value):
 		if should_change:
 			var undo_redo_data : Array = []
 			for i in Global.held_sprites:
-				var d = submit_to_undo_redo_manager(i, "rotation", Global.current_state, i.rotation , value)
+				var d = submit_to_undo_redo_manager(i, "rotation", Global.current_state, i.rotation , value * 0.01745)
 				i.rotation = value * 0.01745
 				i.sprite_data.rotation = value * 0.01745
 				StateButton.multi_edit(i.sprite_data.rotation, "rotation", i, i.states)
@@ -386,7 +386,7 @@ func _on_flip_sprite_v_toggled(toggled_on: bool) -> void:
 		var undo_redo_data : Array = []
 		for i in Global.held_sprites:
 			if i.sprite_type == "Sprite2D" or  i.sprite_type == "Mesh":
-				var d = submit_to_undo_redo_manager(i, "flip_sprite_v", Global.current_state, i.sprite_data.flip_sprite_h , toggled_on)
+				var d = submit_to_undo_redo_manager(i, "flip_sprite_v", Global.current_state, i.sprite_data.flip_sprite_v , toggled_on)
 				i.sprite_data.flip_sprite_v = toggled_on
 				if i.get_value("flip_sprite_v"):
 					i.get_node("%Sprite2D").scale.y = -1
@@ -397,7 +397,7 @@ func _on_flip_sprite_v_toggled(toggled_on: bool) -> void:
 				undo_redo_data.append(d)
 
 			elif i.sprite_type == "WiggleApp":
-				var d = submit_to_undo_redo_manager(i, "flip_v", Global.current_state, i.sprite_data.flip_h , toggled_on)
+				var d = submit_to_undo_redo_manager(i, "flip_v", Global.current_state, i.sprite_data.flip_v , toggled_on)
 				i.sprite_data.flip_v = toggled_on
 				if i.get_value("flip_v"):
 					i.get_node("%Sprite2D").scale.y = -1

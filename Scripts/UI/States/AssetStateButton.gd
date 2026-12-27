@@ -92,6 +92,7 @@ func update_stuff():
 func _on_remove_asset_button_pressed():
 	if InputMap.action_get_events(action).size() != 0:
 		InputMap.action_erase_events(action)
+		Global.held_sprites[0].saved_event = null
 		update_key_text()
 
 func _on_is_asset_check_toggled(toggled_on):

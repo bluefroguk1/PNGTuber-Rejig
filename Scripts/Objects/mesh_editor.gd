@@ -48,8 +48,9 @@ func regenerate_mesh():
 		push_error("Please assign a texture!")
 		return
 
-	for i in mesh.get_layer_count():
+	for i in range(mesh.get_layer_count() - 1, -1, -1):
 		mesh.remove_deform_layer(i)
+	Global.selected_mesh_inx = 0
 	_generate_mesh_from_texture(mesh.texture)
 	mesh.deformed_vertices = mesh.original_vertices.duplicate()
 	if mesh.get_layer_count() == 0:

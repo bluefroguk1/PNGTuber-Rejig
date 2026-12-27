@@ -1,7 +1,6 @@
 extends Node
 
 var save_dict: Dictionary = {}
-var can_load_plus: bool = false
 const YIELD_EVERY: int = 25
 
 var import_trimmed: bool = false
@@ -11,8 +10,8 @@ var import_percent: float = 50.0
 @onready var dire: String = Settings.path_helper(Settings.get_writable_base_dir(), "/ExportedAssets")
 @onready var backs_dir: String = Settings.path_helper(Settings.get_writable_base_dir(), "/Backups")
 
-func save_file(path : String):
-	save_model(path)
+func save_file(path : String) -> bool:
+	return save_model(path)
 
 func save_data():
 	var sprites = get_tree().get_nodes_in_group("Sprites")
@@ -22,6 +21,7 @@ func save_data():
 	var image_array : Array = []
 	var seen_image_ids : Dictionary = {}
 	save_dict.clear()
+	Global.image_manager_data = Global.image_manager_data.filter(func(i): return is_instance_valid(i))
 	for i in Global.image_manager_data:
 		if !Settings.theme_settings.save_unused_files:
 			var used : bool = false
@@ -32,9 +32,6 @@ func save_data():
 			
 			for sp in sprites:
 				if sp == null or !is_instance_valid(sp): continue
-				if i == null or !is_instance_valid(i): 
-					Global.image_manager_data.erase(i)
-					continue
 				if sp.used_image_id == i.id or sp.used_image_id_normal == i.id:
 					used = true
 					break
@@ -60,8 +57,8 @@ func save_data():
 		sprt.save_state(Global.current_state)
 		var cleaned_array := []
 		for st in sprt.states:
-			if not st.is_empty():
-				cleaned_array.append(st.duplicate(true))
+			# A state that was never opened looks like the current one, and must keep its place.
+			cleaned_array.append((sprt.sprite_data if st.is_empty() else st).duplicate(true))
 		
 		var saved_events : Array = []
 		
@@ -170,6 +167,7 @@ func save_data():
 	var ids : Array = []
 	for thrw in Global.throwable_spawner.selected_items:
 		var throw : ThrowableResource = thrw
+		if throw.image_data == null: continue
 		var data : Dictionary = {
 			'image_id' : throw.image_data.id,
 			
@@ -208,61 +206,74 @@ func save_data():
 		}
 	}
 
-func save_model(path: String) -> void:
-	Global.save_path = path
+func save_model(path: String) -> bool:
 	save_data()
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if not file:
-		push_error("SaveAndLoad: failed to open for write '%s': %s" % [path, FileAccess.get_open_error()])
+	# save_dict stays empty when a script error stops save_data() partway.
+	if save_dict.is_empty() or !write_save(path, save_dict):
+		push_error("SaveAndLoad: failed to save '%s'" % path)
 		Global.project_updates.emit("Save Failed!")
-		return
+		return false
 
-	file.store_var(save_dict, true)
-	file.close()
-	
+	Global.save_path = path
 	if !path.begins_with("res://"):
 		save_backup(save_dict, path)
-		await get_tree().process_frame
 
 	Global.project_updates.emit("Project Saved!")
 	save_dict.clear()
+	return true
 
-func load_file(path: String, autoload : bool = false):
-	if !FileAccess.file_exists(path):
-		return
+# Writes next to the target and then renames, so a failed write never damages the old file.
+func write_save(path: String, data: Dictionary) -> bool:
+	var temp_path := path + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if not file:
+		return false
+	var written := file.store_var(data, true)
+	file.flush()
+	written = written and file.get_error() == OK
+	file.close()
+	if written and DirAccess.rename_absolute(temp_path, path) == OK:
+		return true
+	DirAccess.remove_absolute(temp_path)
+	return false
+
+# Returns an empty dictionary when the file is missing, damaged or not a Remix project.
+func read_save(path: String) -> Dictionary:
+	if path.get_extension().to_lower() == "save":
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var data = file.get_var(true)
+	file.close()
+	if data is Dictionary and data.get("sprites_array") is Array and data.get("settings_dict") is Dictionary:
+		return data
+	return {}
+
+func load_file(path: String, autoload : bool = false) -> bool:
+	var load_dict := read_save(path)
+	if load_dict.is_empty():
+		push_error("SaveAndLoad: cannot load '%s'" % path)
+		Global.project_updates.emit("Load Failed!")
+		return false
 	if autoload:
 		Settings.theme_settings.path = path
 		Settings.save()
-	Global.save_path = path
-	can_load_plus = false
-	if path.get_extension() == "save":
-		can_load_plus = true
-		load_pngplus_file(path)
+	load_model(path, load_dict)
 
-	else:
-		load_model(path)
-	
-	
 	Global.camera_pos.global_position = Global.settings_dict.pan
 	Global.camera.zoom = Global.settings_dict.zoom
+	return true
 
-func load_model(path: String) -> void:
+func load_model(path: String, load_dict: Dictionary) -> void:
+	# Set again once loading has finished, so a half-loaded model cannot be saved over the file.
+	Global.save_path = ""
 	Global.delete_states.emit()
 	Global.main.clear_sprites()
 	Global.main.get_node("Timer").start()
 	Global.delete_states.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-
-	var file = FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("Failed to open file: %s" % path)
-		return
-	var load_dict = file.get_var(true)
-	file.close()
-
-	if !load_dict.has("sprites_array"):
-		return
 
 	var file_version := ""
 	if "version" in load_dict:
@@ -278,13 +289,9 @@ func load_model(path: String) -> void:
 			Global.settings_dict.monitor = Monitor.ALL_SCREENS
 
 	Global.remake_states.emit(load_dict.settings_dict.states)
-	if !path.begins_with("res://"):
-		Global.save_path = path
-		
-		
 	load_objects(load_dict)
 
-	if load_dict.input_array != null:
+	if load_dict.get("input_array") != null:
 		var buttons = get_tree().get_nodes_in_group("StateButtons")
 		var n = min(buttons.size(), load_dict.input_array.size())
 		for i in range(n):
@@ -309,7 +316,8 @@ func load_model(path: String) -> void:
 		if i.states.size() != state_count:
 			var to_add = state_count - i.states.size()
 			for l in range(to_add):
-				i.states.append(i.sprite_data.duplicate(true))
+				var last = i.sprite_data if i.states.is_empty() else i.states.back()
+				i.states.append(last.duplicate(true))
 
 	Global.load_sprite_states(0)
 	Global.remake_layers.emit()
@@ -395,6 +403,7 @@ func load_model(path: String) -> void:
 			
 
 	Global.main.get_node("%Marker").current_screen = Global.settings_dict.monitor
+	Global.save_path = path
 	Global.project_updates.emit("Project Loaded!")
 	Global.remake_image_manager.emit()
 	Global.load_model.emit()
@@ -526,7 +535,6 @@ func set_common_data(sprite, sprite_obj):
 			sprite_obj.get_node("%Sprite2D").visible = true
 		sprite_obj.was_active_before = sprite.was_active_before
 
-		sprite_obj.disappear_keys = str(sprite.sprite_id) + "Disappear"
 		if !InputMap.has_action(sprite_obj.disappear_keys):
 			InputMap.add_action(sprite_obj.disappear_keys)
 			for keys in sprite.get("saved_keys", []):
@@ -689,7 +697,7 @@ func load_normal_objects(load_dict : Dictionary, sprite, sprite_obj):
 				if image_data_normal != null:
 					ImageTextureLoaderManager.load_apng(sprite, image_data_normal, true)
 			elif sprite.has("img_animated") and sprite.img_animated:
-				ImageTextureLoaderManager.load_gif(sprite_obj, sprite, image_data)
+				ImageTextureLoaderManager.load_gif(sprite, image_data, false)
 				if image_data_normal != null:
 					ImageTextureLoaderManager.load_gif(sprite, image_data_normal, true)
 			else:
@@ -812,17 +820,14 @@ func make_delta(verts: PackedVector2Array, original : PackedVector2Array) -> Pac
 #----------------------------------------------------------------------------
 # Global Backups
 func save_backup(data: Dictionary, previous_path: String) -> void:
+	if data.is_empty(): return
 	if not DirAccess.dir_exists_absolute(backs_dir):
 		DirAccess.make_dir_absolute(backs_dir)
 	var extension := "." + previous_path.get_extension()
 	var base_name := previous_path.get_file().get_basename()
 	var backup_path := backs_dir.path_join(base_name + "_backup" + extension)
-	var file := FileAccess.open(backup_path, FileAccess.WRITE)
-	if not file:
+	if !write_save(backup_path, data):
 		push_error("SaveAndLoad: failed to write backup: %s" % backup_path)
-		return
-	file.store_var(data, true)
-	file.close()
 
 func export_images(images : Array = []) -> void:
 	if not DirAccess.dir_exists_absolute(dire):
@@ -837,7 +842,7 @@ func export_images(images : Array = []) -> void:
 			if ref_img not in seen && ref_img != null:
 				seen.append(ref_img)
 			if ref_normal not in seen && ref_normal != null:
-				seen.append(ref_img)
+				seen.append(ref_normal)
 	else:
 		seen = Global.image_manager_data
 		
@@ -863,10 +868,6 @@ func export_images(images : Array = []) -> void:
 
 #----------------------------------------------------------------------------
 # Misc Data
-func load_pngplus_file(_path):
-	pass
-	#LoadMisc.load_pngplus_file(path, can_load_plus)
-
 func load_images_from_psd(path : String):
 	LoadMisc.load_images_from_psd(path)
 

@@ -52,11 +52,7 @@ func auto_load_model():
 
 func save_between_sessions():
 	if Global.save_path.begins_with("res://") : return
-	if FileAccess.file_exists(Global.save_path):
-		SaveAndLoad.save_file(Global.save_path)
-	else:
-		DirAccess.make_dir_absolute(Settings.autosave_location)
-		SaveAndLoad.save_file(Settings.autosave_location.path_join(str(randi())))
+	SaveAndLoad.save_file(Settings.get_project_save_path())
 
 func forced_backup_save():
 	if FileAccess.file_exists(Global.save_path):

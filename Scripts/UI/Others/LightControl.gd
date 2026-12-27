@@ -42,7 +42,7 @@ func _on_ls_shape_vis_toggled(toggled_on):
 
 func _on_light_size_slider_value_changed(value):
 	if Global.light != null && is_instance_valid(Global.light):
-		add_to_undo("scale", Global.light.scale , value)
+		add_to_undo("scale", Global.light.scale , Vector2(value,value))
 		Global.light.scale = Vector2(value,value)
 		Global.light.save_state(Global.current_state)
 
@@ -95,7 +95,7 @@ func _on_darken_color_color_changed(color):
 
 func _on_blend_mode_item_selected(index: int) -> void:
 	if Global.light != null && is_instance_valid(Global.light):
-		add_to_undo("blend_mode", Global.light.blend_mode , index)
+		add_to_undo("blend", Global.light.blend_mode , index)
 		Global.light.blend_mode = index
 		Global.light.save_state(Global.current_state)
 

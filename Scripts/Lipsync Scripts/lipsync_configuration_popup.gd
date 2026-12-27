@@ -41,9 +41,8 @@ func close():
 
 func _on_file_dialog_file_selected(path: String) -> void:
 	if current == FileType.Load:
-		LipSyncGlobals.load_file(path)
-		Settings.theme_settings.lipsync_file_path = path
-		Settings.save()
+		if LipSyncGlobals.load_file(path):
+			Settings.save()
 	elif current == FileType.Save:
 		LipSyncGlobals.save_file_as(path)
 		Settings.theme_settings.lipsync_file_path = path

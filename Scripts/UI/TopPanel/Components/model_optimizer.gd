@@ -20,13 +20,13 @@ func _on_apply_optimization_pressed() -> void:
 	if Global.save_path != "":
 		save_path = Global.save_path.get_basename() + "Optimized" + ".pngRemix"
 	else:
+		DirAccess.make_dir_absolute(Settings.autosave_location)
 		save_path = Settings.autosave_location + "/" + "Optimized" + str(randi()) + ".pngRemix"
 
-
+	if !SaveAndLoad.save_model(save_path):
+		return
 	SaveAndLoad.import_trimmed = apply_trim
 	SaveAndLoad.import_resized = apply_resize
-	
-	SaveAndLoad.save_model(save_path)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	SaveAndLoad.load_file(save_path)

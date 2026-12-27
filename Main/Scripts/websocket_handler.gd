@@ -42,7 +42,8 @@ func listen(nport: int) -> int:
 		tcp_server.stop()
 		pending_peers.clear()
 		peers.clear()
-	return tcp_server.listen(nport)
+	# There is no password, so only programs on this computer may connect.
+	return tcp_server.listen(nport, "127.0.0.1")
 
 func stop() -> void:
 	tcp_server.stop()
@@ -396,12 +397,11 @@ func load_model_by_path(model_path: String) -> bool:
 	if not FileAccess.file_exists(model_path):
 		return false
 	
-	if not (model_path.ends_with(".pngRemix") or model_path.ends_with(".save")):
+	if not model_path.ends_with(".pngRemix"):
 		return false
 	
 	# Use SaveAndLoad directly to load the model
-	SaveAndLoad.load_file(model_path)
-	return true
+	return SaveAndLoad.load_file(model_path)
 
 func move_sprite_by_identifier(identifier: String, target_position: Vector2, duration: float, reset: bool = false, reset_delay: float = 0.0) -> bool:
 	"""Move a sprite to a specific position with animation"""
