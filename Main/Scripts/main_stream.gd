@@ -11,7 +11,7 @@ enum State {
 var current_state : State
 
 func load_file():
-	%FileDialog.filters = ["*.pngRemix, *.save"]
+	%FileDialog.filters = ["*.pngRemix"]
 	$FileDialog.file_mode = 0
 	current_state = State.LoadFile
 	%FileDialog.show()

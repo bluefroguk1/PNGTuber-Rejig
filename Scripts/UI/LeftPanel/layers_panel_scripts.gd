@@ -235,13 +235,22 @@ func copy_common(src, dst):
 		dst.get_node("%MeshEditor").queue_redraw()
 		dst.get_node("%Sprite2D").queue_redraw()
 
+func copy_shortcuts(src, dst):
+	for names in [[str(src.sprite_id), str(dst.sprite_id)], [src.disappear_keys, dst.disappear_keys]]:
+		if !InputMap.has_action(names[0]): continue
+		InputMap.add_action(names[1])
+		for event in InputMap.action_get_events(names[0]):
+			InputMap.action_add_event(names[1], event)
+
 func finalize_duplicate(src, obj, id_map):
 	obj.sprite_id = randi()
+	copy_shortcuts(src, obj)
 	id_map[src.sprite_id] = obj.sprite_id
 	obj.parent_id = src.parent_id
 
 func finalize_child_duplicate(parent, t, obj, id_map):
 	obj.sprite_id = randi()
+	copy_shortcuts(t, obj)
 	id_map[t.sprite_id] = obj.sprite_id
 	if t.parent_id in id_map:
 		obj.parent_id = id_map[t.parent_id]

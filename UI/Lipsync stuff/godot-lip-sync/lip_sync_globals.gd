@@ -43,12 +43,37 @@ func new_file():
 	emit_signal("file_data_changed", "new")
 
 
+## Read the training values out of a .tres file as plain data.
+## ResourceLoader would run any script inside the file, and people share these files.
+## Returns null when the file is damaged or holds anything but plain values.
+static func read_training(path: String) -> LipSyncTraining:
+	var text := FileAccess.get_file_as_string(path)
+	var result := LipSyncTraining.new()
+	for property in ["training", "weights"]:
+		var start := text.find("\n%s = " % property)
+		if start == -1:
+			if property == "training": return null
+			continue
+		var value := text.substr(start + property.length() + 4)
+		var bare := RegEx.create_from_string('"(?:[^"\\\\]|\\\\.)*"').sub(value, "", true)
+		for word in RegEx.create_from_string("[A-Za-z_]\\w*").search_all(bare):
+			if word.get_string() not in ["Array", "Dictionary", "PackedFloat32Array", "PackedFloat64Array", "float", "int", "e", "inf", "inf_neg", "nan", "weights"]:
+				return null
+		var parsed = str_to_var(value)
+		if parsed is not Dictionary:
+			return null
+		result.set(property, parsed)
+	return result
+
+
 ## Load a training data file
-func load_file(path: String):
-	# Load the data
+func load_file(path: String) -> bool:
+	var fake_file_data := read_training(path)
+	if fake_file_data == null:
+		push_error("Lipsync: '%s' is not a valid training file" % path)
+		return false
 	file_name = path
 	Settings.theme_settings.lipsync_file_path = file_name
-	var fake_file_data = ResourceLoader.load(file_name)
 	for viseme in Visemes.VISEME.COUNT:
 		for phoneme in Visemes.VISEME_PHONEME_MAP[viseme]:
 			var indx = 0
@@ -68,6 +93,7 @@ func load_file(path: String):
 	# Report file changed
 	emit_signal("file_state_changed")
 	emit_signal("file_data_changed", "load")
+	return true
 
 
 ## Save the training data file to the current file-name

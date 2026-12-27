@@ -56,7 +56,6 @@ func file_dropped(files : PackedStringArray):
 		elif file.get_extension().to_lower() == "pngremix":
 			current_state = State.LoadFile
 			sprite_paths.clear()
-			Global.new_file.emit()
 			SaveAndLoad.load_file(file, true)
 			break
 	
@@ -159,7 +158,7 @@ func _on_file_dialog_file_selected(path):
 		State.ReplaceSprite:
 			if Settings.theme_settings.enable_trimmer:
 				var apng_test = AImgIOAPNGImporter.load_from_file(path)
-				if apng_test != ["No frames", null]:
+				if apng_test[1] is Array:
 					ImageTextureLoaderManager.trim = false
 					%FileImporter.replace_texture(path)
 				else:
@@ -171,7 +170,7 @@ func _on_file_dialog_file_selected(path):
 		State.AddNormal:
 			if Settings.theme_settings.enable_trimmer:
 				var apng_test = AImgIOAPNGImporter.load_from_file(path)
-				if apng_test != ["No frames", null]:
+				if apng_test[1] is Array:
 					ImageTextureLoaderManager.trim = false
 					%FileImporter.add_normal(path)
 				else:
@@ -203,7 +202,6 @@ func import_objects():
 			sprte_obj.get_node("%Sprite2D/Grab").anchors_preset = Control.LayoutPreset.PRESET_FULL_RECT
 
 			sprte_obj.sprite_id = sprte_obj.get_instance_id()
-			sprte_obj.disappear_keys = str(sprte_obj.sprite_id) + "Disappear"
 			
 			sprte_obj.states = []
 			var states = get_tree().get_nodes_in_group("StateButtons").size()

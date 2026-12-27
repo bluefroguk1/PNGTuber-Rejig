@@ -96,20 +96,24 @@ func check_all_image_data():
 
 func delete_items():
 	for asset in held_items_assets:
+		var image : ImageData = asset.get_metadata(0)
 		for sprite in checked_sprited:
-			if sprite.referenced_data == asset.get_metadata(0):
+			if sprite.referenced_data == image:
 				sprite.get_node("%Sprite2D").texture.diffuse_texture = Global.image_data.runtime_texture
 				sprite.used_image_id = -1
 				sprite.referenced_data = Global.image_data
 				ImageTrimmer.set_thumbnail(sprite.treeitem)
-			if sprite.referenced_data_normal == asset.get_metadata(0):
+			if sprite.referenced_data_normal == image:
 				sprite.get_node("%Sprite2D").texture.normal_texture = Global.image_data_normal.runtime_texture
 				sprite.used_image_id_normal = -1
 				sprite.referenced_data_normal = Global.image_data_normal
 		
-		Global.image_manager_data.erase(asset)
-		asset.get_metadata(0).unreference()
+		Global.image_manager_data.erase(image)
+		var throwables : Array = Global.throwable_spawner.selected_items
+		for item in throwables.filter(func(t): return t.image_data == image):
+			throwables.erase(item)
 		asset.free()
+	held_items_assets.clear()
 	var assets : TreeItem = %Tree.get_root().get_child(0)
 	assets.set_text(0, tr("TR_IMAGES") + " (" + str(assets.get_child_count()) + ")")
 	
@@ -136,9 +140,9 @@ func check_type(path, image_data):
 
 func check_image_type(path, image_data):
 	var apng_test = AImgIOAPNGImporter.load_from_file(path)
-	if path.get_extension() == "gif":
+	if path.get_extension().to_lower() == "gif":
 		ImageTextureLoaderManager.import_gif(path, image_data)
-	elif apng_test != ["No frames", null]:
+	elif apng_test[1] is Array:
 		ImageTextureLoaderManager.import_apng_sprite(path, image_data)
 	else:
 		ImageTextureLoaderManager.import_png_from_file(path, null, image_data)

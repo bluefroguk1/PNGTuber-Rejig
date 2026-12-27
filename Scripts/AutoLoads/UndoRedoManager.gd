@@ -20,14 +20,17 @@ static func undo():
 			undo_action_object(data)
 		elif data[0].has("layer"):
 			undo_mesh_layer(data)
+			redo_data.append(data)
 			
 	elif data is Dictionary:
 		if data.has("tree"):
 			undo_tree(data)
 		elif data.has("sprite_container"):
 			undo_sprite_container(data)
+			redo_data.append(data)
 		elif data.has("light"):
 			undo_light(data)
+			redo_data.append(data)
 
 static func redo():
 	if redo_data.size() == 0:
@@ -40,13 +43,16 @@ static func redo():
 			redo_action_object(data)
 		elif data[0].has("layer"):
 			redo_mesh_layer(data)
+			undo_data.append(data)
 	elif data is Dictionary:
 		if data.has("tree"):
 			redo_tree(data)
 		elif data.has("sprite_container"):
 			redo_sprite_container(data)
+			undo_data.append(data)
 		elif data.has("light"):
 			redo_light(data)
+			undo_data.append(data)
 
 static func undo_action_object(data):
 	for dt in data:
@@ -356,7 +362,7 @@ static func undo_light(data):
 						Global.settings_dict.light_states[data.state].scale =  data.value
 		"blend":
 			if Global.current_state == data.state:
-				data.light.blend = data.value
+				data.light.blend_mode = data.value
 				data.light.save_state(Global.current_state)
 				Global.update_anim.emit()
 			else:
@@ -413,7 +419,7 @@ static func redo_light(data):
 						Global.settings_dict.light_states[data.state].scale =  data.new_val
 		"blend":
 			if Global.current_state == data.state:
-				data.light.blend = data.new_val
+				data.light.blend_mode = data.new_val
 				data.light.save_state(Global.current_state)
 				Global.update_anim.emit()
 			else:

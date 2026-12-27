@@ -218,7 +218,7 @@ func _on_massx_value_changed(value: float) -> void:
 				var d = {
 						layer = layer,
 						action = "mass",
-						value = layer.damping,
+						value = layer.mass,
 						new_val = Vector2(value, layer.mass.y)
 					}
 				undo_redo_data.append(d)
@@ -238,7 +238,7 @@ func _on_massy_value_changed(value: float) -> void:
 				var d = {
 						layer = layer,
 						action = "mass",
-						value = layer.damping,
+						value = layer.mass,
 						new_val = Vector2(layer.mass.x, value)
 					}
 				undo_redo_data.append(d)

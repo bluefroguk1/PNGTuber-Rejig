@@ -8,6 +8,7 @@ This document provides comprehensive documentation for all available WebSocket c
 
 ## Connection Information
 - **Default Port**: 9321
+- **Access**: Only from the computer that runs PNGTuber Remix
 - **Protocol**: WebSocket
 - **Message Format**: JSON
 

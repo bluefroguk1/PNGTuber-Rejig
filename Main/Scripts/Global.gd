@@ -291,22 +291,34 @@ func _process(delta):
 		moving_origin(delta)
 		moving_sprite(delta)
 
+# True while the focused control needs the keys itself.
+func keys_used_by_ui(arrows : bool) -> bool:
+	# Comments are edited inside the canvas, which is a viewport of its own.
+	for view in [Window.get_focused_window(), sprite_container.get_viewport() if is_instance_valid(sprite_container) else null]:
+		var focus : Control = view.gui_get_focus_owner() if view else null
+		if focus is LineEdit or focus is TextEdit:
+			return true
+		if arrows and (focus is Tree or focus is ItemList or focus is Slider or focus is TabBar):
+			return true
+	return false
+
 func moving_origin(delta):
+	var arrows_free := !keys_used_by_ui(true)
 	for i in held_sprites:
 		if i != null && is_instance_valid(i):
-			if Input.is_action_pressed("up"):
+			if arrows_free and Input.is_action_pressed("up"):
 				i.get_node("%Sprite2D").global_position.y += 10 * delta
 				i.global_position.y -= 10 * delta
 				offset(i)
-			elif Input.is_action_pressed("down"):
+			elif arrows_free and Input.is_action_pressed("down"):
 				i.get_node("%Sprite2D").global_position.y -= 10 * delta
 				i.global_position.y += 10 * delta
 				offset(i)
-			if Input.is_action_pressed("left"):
+			if arrows_free and Input.is_action_pressed("left"):
 				i.get_node("%Sprite2D").global_position.x += 10 * delta
 				i.global_position.x -= 10 * delta
 				offset(i)
-			elif Input.is_action_pressed("right"):
+			elif arrows_free and Input.is_action_pressed("right"):
 				i.get_node("%Sprite2D").global_position.x -= 10 * delta
 				i.global_position.x += 10 * delta
 
@@ -328,6 +340,7 @@ func rot(i):
 	update_pos_spins.emit()
 
 func moving_sprite(delta):
+	if keys_used_by_ui(false): return
 	for i in held_sprites:
 		if i != null && is_instance_valid(i):
 			if Input.is_action_pressed("w"):

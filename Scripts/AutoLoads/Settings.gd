@@ -76,13 +76,17 @@ func _enter_tree() -> void:
 	autosave_location = path_helper(get_writable_base_dir(), "/autosaves")
 	websocket_api = path_helper(get_writable_base_dir(), "/WebsocketDocumentation.txt")
 
+# The open project's own file, or a new autosave when there is none (new project or demo).
+func get_project_save_path() -> String:
+	if FileAccess.file_exists(Global.save_path) and !Global.save_path.begins_with("res://"):
+		return Global.save_path
+	DirAccess.make_dir_absolute(autosave_location)
+	return autosave_location.path_join(str(randi()) + ".pngRemix")
+
 func save_before_closing():
 	if theme_settings.save_on_exit:
-		if FileAccess.file_exists(Global.save_path):
-			SaveAndLoad.save_file(Global.save_path)
-		else:
-			DirAccess.make_dir_absolute(autosave_location)
-			SaveAndLoad.save_file(autosave_location + "/" + str(randi()))
+		if Global.save_path != "" or !get_tree().get_nodes_in_group("Sprites").is_empty():
+			SaveAndLoad.save_file(get_project_save_path())
 		window_size_changed()
 	save()
 	get_tree().quit()
@@ -97,11 +101,7 @@ func save() -> void:
 	save_file.close()
 
 func auto_save():
-	if FileAccess.file_exists(Global.save_path):
-		SaveAndLoad.save_file(Global.save_path)
-	else:
-		DirAccess.make_dir_absolute(autosave_location)
-		SaveAndLoad.save_file(autosave_location + "/" + str(randi()))
+	SaveAndLoad.save_file(get_project_save_path())
 	window_size_changed()
 	save()
 	if Global.settings_dict.auto_save:
@@ -241,8 +241,8 @@ func lipsync_set_up():
 		LipSyncGlobals.file_data = preload("res://UI/Lipsync stuff/DefaultTraining.tres")
 		LipSyncGlobals.save_file_as(theme_settings.lipsync_file_path)
 		save()
-	else:
-		LipSyncGlobals.load_file(theme_settings.lipsync_file_path)
+	elif !LipSyncGlobals.load_file(theme_settings.lipsync_file_path):
+		LipSyncGlobals.file_data = preload("res://UI/Lipsync stuff/DefaultTraining.tres")
 
 func scale_window():
 	get_tree().get_root().get_window().content_scale_factor = theme_settings.ui_scaling

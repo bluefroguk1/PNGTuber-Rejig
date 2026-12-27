@@ -88,6 +88,12 @@ func _on_roll_speed_value_changed(value: float) -> void:
 
 func _on_roll_size_value_changed(value: float) -> void:
 	if !should_change: return
+	Global.viewer.material.set_shader_parameter("roll_size", value)
+	Global.sprite_container.model_effects.roll_size = value
+	Global.sprite_container.save_state(Global.current_state)
+
+func _on_aberration_value_changed(value: float) -> void:
+	if !should_change: return
 	Global.viewer.material.set_shader_parameter("aberration", value)
 	Global.sprite_container.model_effects.aberration = value
 	Global.sprite_container.save_state(Global.current_state)

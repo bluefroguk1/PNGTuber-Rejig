@@ -257,7 +257,6 @@ func add_object_to_scene(image_data, add_as_appendage : bool = false, folder : b
 		spawn.sprite_data.folder = true
 		
 	spawn.sprite_id = spawn.get_instance_id()
-	spawn.disappear_keys = str(spawn.sprite_id) + "Disappear"
 	if add_as_appendage:
 		spawn.correct_sprite_size()
 	Global.sprite_container.add_child(spawn)

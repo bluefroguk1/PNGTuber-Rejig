@@ -78,7 +78,7 @@ var working : bool = false
 
 func start_backend():
 	udp = PacketPeerUDP.new()
-	var err = udp.bind(listen_port)
+	var err = udp.bind(listen_port, listen_host)
 	if err != OK:
 		working = false
 		push_error("Failed to bind UDP on port %d" % listen_port)

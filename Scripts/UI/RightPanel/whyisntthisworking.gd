@@ -92,7 +92,7 @@ func _on_udp_pos_option_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "udp_pos", Global.current_state, i.sprite_data["udp_pos"] , index)
-			StateButton.multi_edit(i.sprite_data["udp_pos"], "udp_pos", i, i.states)
+			StateButton.multi_edit(index, "udp_pos", i, i.states)
 			i.sprite_data.udp_pos = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -104,7 +104,7 @@ func _on_udp_rot_option_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "udp_rot", Global.current_state, i.sprite_data["udp_rot"] , index)
-			StateButton.multi_edit(i.sprite_data["udp_rot"], "udp_rot", i, i.states)
+			StateButton.multi_edit(index, "udp_rot", i, i.states)
 			i.sprite_data.udp_rot = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -116,7 +116,7 @@ func _on_udp_scale_option_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "udp_scale", Global.current_state, i.sprite_data["udp_scale"] , index)
-			StateButton.multi_edit(i.sprite_data["udp_scale"], "udp_scale", i, i.states)
+			StateButton.multi_edit(index, "udp_scale", i, i.states)
 			i.sprite_data.udp_scale = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -128,7 +128,7 @@ func _on_follow_eye_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "follow_eye", Global.current_state, i.sprite_data["follow_eye"] , index)
-			StateButton.multi_edit(i.sprite_data["follow_eye"], "follow_eye", i, i.states)
+			StateButton.multi_edit(index, "follow_eye", i, i.states)
 			i.sprite_data.follow_eye = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -140,7 +140,7 @@ func _on_follow_eye_gaze_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "gaze_eye", Global.current_state, i.sprite_data["gaze_eye"] , index)
-			StateButton.multi_edit(i.sprite_data["gaze_eye"], "gaze_eye", i, i.states)
+			StateButton.multi_edit(index, "gaze_eye", i, i.states)
 			i.sprite_data.gaze_eye = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -152,7 +152,7 @@ func _on_eye_style_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "style_eye", Global.current_state, i.sprite_data["style_eye"] , index)
-			StateButton.multi_edit(i.sprite_data["style_eye"], "style_eye", i, i.states)
+			StateButton.multi_edit(index, "style_eye", i, i.states)
 			i.sprite_data.style_eye = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
@@ -164,7 +164,7 @@ func _on_mouth_follow_item_selected(index: int) -> void:
 	for i in Global.held_sprites:
 		if i != null && is_instance_valid(i):
 			var d = submit_to_undo_redo_manager(i, "follow_mouth", Global.current_state, i.sprite_data["follow_mouth"] , index)
-			StateButton.multi_edit(i.sprite_data["follow_mouth"], "follow_mouth", i, i.states)
+			StateButton.multi_edit(index, "follow_mouth", i, i.states)
 			i.sprite_data.follow_mouth = index
 			i.save_state(Global.current_state)
 			undo_redo_data.append(d)
