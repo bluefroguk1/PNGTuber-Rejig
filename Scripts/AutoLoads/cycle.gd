@@ -1,6 +1,7 @@
 extends Node
 
-func _physics_process(_delta: float) -> void:
+# A press is reported for one rendered frame, so checking per physics tick could miss or repeat it.
+func _process(_delta: float) -> void:
 	update_cycles()
 
 func update_cycles(settings_dict = Global.settings_dict):

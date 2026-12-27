@@ -28,7 +28,8 @@ func _toggled(_button_pressed):
 		set_process_unhandled_input(_button_pressed)
 		if _button_pressed:
 			text = tr("TR_AWAITING_INPUT")
-			set_focus_mode(FOCUS_ALL)
+			# With focus, Space and Enter would press this button instead of being bound.
+			release_focus()
 		else:
 			update_key_text()
 			release_focus()
@@ -36,7 +37,7 @@ func _toggled(_button_pressed):
 
 func _unhandled_input(event):
 	if current_remap == Remap.Asset:
-		if event is InputEventKey:
+		if event is InputEventKey or event is InputEventMouseButton:
 			if event.is_released():
 				if Global.held_sprites[0] != null && is_instance_valid(Global.held_sprites[0]):
 					Global.held_sprites[0].saved_event = event
@@ -47,7 +48,7 @@ func _unhandled_input(event):
 				button_pressed = false
 
 	elif current_remap == Remap.Keys:
-		if event is InputEventKey:
+		if event is InputEventKey or event is InputEventMouseButton:
 			if event.is_released():
 				if Global.held_sprites[0] != null && is_instance_valid(Global.held_sprites[0]):
 					if InputMap.has_action(Global.held_sprites[0].disappear_keys):
@@ -153,6 +154,7 @@ func _on_should_dis_remap_button_toggled(toggled_on):
 			toggled_on = false
 			return
 		%ShouldDisList.set_item_text(id, "Awaiting Input.")
+		%ShouldDisRemapButton.release_focus()
 	set_process_unhandled_input(toggled_on)
 
 func _on_should_dis_list_empty_clicked(_at_position, _mouse_button_index):

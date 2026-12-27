@@ -59,14 +59,27 @@ func select_state():
 	selected_state = self
 	%Selected.show()
 
-func _physics_process(_delta: float) -> void:
+# A press is reported for one rendered frame, so checking per physics tick could miss or repeat it.
+func _process(_delta: float) -> void:
 	if Global.settings_dict.checkinput != true:
 		return
 	
 	if input_key != "Null" or input_key != "":
 		if GlobInput.global_input.is_action_just_pressed(input_key):
-			select_state()
-			Global.get_sprite_states(state)
+			next_state_with_same_hotkey()
+
+## States sharing a hotkey take turns. The first of them handles the press for all.
+func next_state_with_same_hotkey():
+	var sharing : Array = get_tree().get_nodes_in_group("StateButtons").filter(has_same_hotkey)
+	if sharing[0] != self:
+		return
+	var next : StateButton = sharing[(sharing.find(selected_state) + 1) % sharing.size()]
+	next.select_state()
+	Global.get_sprite_states(next.state)
+
+func has_same_hotkey(other : StateButton) -> bool:
+	return other == self or (saved_event != null and other.saved_event != null
+		and saved_event.as_text() == other.saved_event.as_text())
 
 func update_stuff():
 	check_keys(input_key, saved_event)
