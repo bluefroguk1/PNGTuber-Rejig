@@ -6,6 +6,8 @@ var mouse_coords : Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	# It only polls the keyboard and mouse while it is in the tree.
+	# It goes first, or nodes that run before it would see the same press twice.
+	global_input.process_priority = -1
 	add_child(global_input)
 
 func _process(_delta: float) -> void:

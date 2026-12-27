@@ -20,6 +20,7 @@ func _ready() -> void:
 	await test_mouth_after_state_change()
 	test_speech_delay()
 	await test_cycles()
+	await test_cycle_hotkeys()
 	test_fps()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
 	get_tree().quit(1 if failures else 0)
@@ -261,3 +262,25 @@ func test_fps() -> void:
 	script.match_fps(10)
 	check(option.get_item_text(option.selected) == "12", "an old value of 10 shows as 12")
 	popup.queue_free()
+
+
+func test_cycle_hotkeys() -> void:
+	var sprites := [add_sprite(Vector2.ZERO), add_sprite(Vector2.ZERO), add_sprite(Vector2.ZERO)]
+	var ids := []
+	for i in 3:
+		sprites[i].sprite_id = 9001 + i
+		sprites[i].sprite_data.is_cycle = true
+		sprites[i].save_state(0)
+		ids.append(sprites[i].sprite_id)
+	var cycle := {toggle = key_event(KEY_F10), forward = key_event(KEY_F8), backward = key_event(KEY_F9), sprites = ids, pos = 0, last_sprite = ids[0], active = false}
+	Global.settings_dict.cycles.assign([cycle])
+	var seen := []
+	for key in [KEY_F8, KEY_F8, KEY_F8, KEY_F9]:
+		await press(key)
+		seen.append(cycle.pos)
+	check(seen == [1, 2, 0, 2], "cycle hotkeys move one step per press", seen)
+	check(sprites.map(func(sprite): return sprite.get_node("%Sprite2D").visible) == [false, false, true], "only the chosen sprite shows")
+	await press(KEY_F10)
+	check(!cycle.active, "the toggle hotkey switches the cycle off once")
+	Global.settings_dict.cycles.clear()
+	await clear()
