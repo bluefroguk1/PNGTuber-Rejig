@@ -13,7 +13,7 @@ func _ready() -> void:
 
 func _on_editor_mode_pressed() -> void:
 	if current_mode != 0:
-		save_between_sessions()
+		if !save_between_sessions(): return
 		forced_backup_save()
 		await get_tree().physics_frame
 		Global.new_file.emit()
@@ -31,7 +31,7 @@ func _on_editor_mode_pressed() -> void:
 
 func _on_steamer_mode_pressed() -> void:
 	if current_mode != 1:
-		save_between_sessions()
+		if !save_between_sessions(): return
 		forced_backup_save()
 		await get_tree().physics_frame
 		Global.new_file.emit()
@@ -50,9 +50,9 @@ func auto_load_model():
 			await get_tree().create_timer(0.15).timeout
 			SaveAndLoad.load_file(Settings.theme_settings.path)
 
-func save_between_sessions():
-	if Global.save_path.begins_with("res://") : return
-	SaveAndLoad.save_file(Settings.get_project_save_path())
+func save_between_sessions() -> bool:
+	if Global.save_path.begins_with("res://") : return true
+	return Settings.save_current()
 
 func forced_backup_save():
 	if FileAccess.file_exists(Global.save_path):
@@ -63,6 +63,7 @@ func forced_backup_save():
 		SaveAndLoad.save_data()
 		var sav = SaveAndLoad.save_dict
 		SaveAndLoad.save_backup(sav, SaveAndLoad.backs_dir.path_join(str(randi())+ ".pngRemix"))
+	SaveAndLoad.save_dict.clear()
 
 func update_theme(new_theme : Theme = preload("res://Themes/PurpleTheme/GUITheme.tres")):
 	theme = new_theme

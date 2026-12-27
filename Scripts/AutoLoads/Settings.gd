@@ -68,6 +68,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 var save_location = ""
 var autosave_location = ""
 var websocket_api = ""
+var exit_save_failed : bool = false
 var window_position : Vector2 = Vector2(-1, -1)
 
 func _notification(what: int) -> void:
@@ -84,27 +85,34 @@ func get_project_save_path() -> String:
 	if FileAccess.file_exists(Global.save_path) and !Global.save_path.begins_with("res://"):
 		return Global.save_path
 	DirAccess.make_dir_absolute(autosave_location)
-	return autosave_location.path_join(str(randi()) + ".pngRemix")
+	var stamp := Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
+	return autosave_location.path_join("Autosave_" + stamp + ".pngRemix")
 
-func save_before_closing():
+## Returns false when nothing could be saved. An empty new project counts as saved.
+func save_current() -> bool:
+	if Global.save_path == "" and get_tree().get_nodes_in_group("Sprites").is_empty():
+		return true
+	return SaveAndLoad.save_file(get_project_save_path())
+
+## Returns false when the app should stay open because the work could not be saved.
+## That only happens once, so a second close always works.
+func save_before_closing() -> bool:
 	if theme_settings.save_on_exit:
-		if Global.save_path != "" or !get_tree().get_nodes_in_group("Sprites").is_empty():
-			SaveAndLoad.save_file(get_project_save_path())
+		if !save_current() and !exit_save_failed:
+			exit_save_failed = true
+			return false
 		window_size_changed()
 	save()
-	get_tree().quit()
+	return true
 
 func save() -> void:
-	var save_file := FileAccess.open(save_location, FileAccess.WRITE)
-	if not save_file:
-		push_error("Settings: failed to open file for writing: %s" % FileAccess.get_open_error())
-		file_error.emit("SAVE_FAILED", FileAccess.get_open_error())
-		return
-	save_file.store_var(theme_settings.duplicate(true))
-	save_file.close()
+	var error := Util.store_var_atomic(save_location, theme_settings)
+	if error != OK:
+		push_error("Settings: failed to save: %s" % error_string(error))
+		file_error.emit("SAVE_FAILED", error)
 
 func auto_save():
-	SaveAndLoad.save_file(get_project_save_path())
+	save_current()
 	window_size_changed()
 	save()
 	if Global.settings_dict.auto_save:

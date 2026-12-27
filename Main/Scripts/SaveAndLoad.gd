@@ -2,6 +2,7 @@ extends Node
 
 var save_dict: Dictionary = {}
 const YIELD_EVERY: int = 25
+const BACKUP_COUNT: int = 5
 
 var import_trimmed: bool = false
 var import_resized: bool = false
@@ -210,8 +211,9 @@ func save_data():
 func save_model(path: String) -> bool:
 	save_data()
 	# save_dict stays empty when a script error stops save_data() partway.
-	if save_dict.is_empty() or !write_save(path, save_dict):
-		push_error("SaveAndLoad: failed to save '%s'" % path)
+	var error : Error = ERR_INVALID_DATA if save_dict.is_empty() else Util.store_var_atomic(path, save_dict, true)
+	if error != OK:
+		push_error("SaveAndLoad: failed to save '%s': %s" % [path, error_string(error)])
 		Global.project_updates.emit("Save Failed!")
 		return false
 
@@ -222,21 +224,6 @@ func save_model(path: String) -> bool:
 	Global.project_updates.emit("Project Saved!")
 	save_dict.clear()
 	return true
-
-# Writes next to the target and then renames, so a failed write never damages the old file.
-func write_save(path: String, data: Dictionary) -> bool:
-	var temp_path := path + ".tmp"
-	var file := FileAccess.open(temp_path, FileAccess.WRITE)
-	if not file:
-		return false
-	var written := file.store_var(data, true)
-	file.flush()
-	written = written and file.get_error() == OK
-	file.close()
-	if written and DirAccess.rename_absolute(temp_path, path) == OK:
-		return true
-	DirAccess.remove_absolute(temp_path)
-	return false
 
 # Returns an empty dictionary when the file is missing, damaged or not a Remix project.
 func read_save(path: String) -> Dictionary:
@@ -829,11 +816,19 @@ func save_backup(data: Dictionary, previous_path: String) -> void:
 	if data.is_empty(): return
 	if not DirAccess.dir_exists_absolute(backs_dir):
 		DirAccess.make_dir_absolute(backs_dir)
-	var extension := "." + previous_path.get_extension()
-	var base_name := previous_path.get_file().get_basename()
-	var backup_path := backs_dir.path_join(base_name + "_backup" + extension)
-	if !write_save(backup_path, data):
-		push_error("SaveAndLoad: failed to write backup: %s" % backup_path)
+	# Newest is "_backup", then "_backup2" up to "_backup5".
+	for i in range(BACKUP_COUNT, 1, -1):
+		var newer := get_backup_path(previous_path, i - 1)
+		if FileAccess.file_exists(newer):
+			DirAccess.rename_absolute(newer, get_backup_path(previous_path, i))
+	var backup_path := get_backup_path(previous_path, 1)
+	var error := Util.store_var_atomic(backup_path, data, true)
+	if error != OK:
+		push_error("SaveAndLoad: failed to write backup '%s': %s" % [backup_path, error_string(error)])
+
+func get_backup_path(model_path: String, number: int) -> String:
+	var suffix := "_backup" if number == 1 else "_backup%d" % number
+	return backs_dir.path_join(model_path.get_file().get_basename() + suffix + "." + model_path.get_extension())
 
 func export_images(images : Array = []) -> void:
 	if not DirAccess.dir_exists_absolute(dire):

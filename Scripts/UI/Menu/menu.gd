@@ -1,6 +1,7 @@
 extends Control
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	Global.swtich_session_popup = %MenuScreenPopup
 	await get_tree().create_timer(0.1).timeout
 	#init_switch_session()
@@ -32,9 +33,7 @@ func auto_load_model():
 			warning.popup_centered(Vector2i(540, 180))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if Settings.theme_settings.save_on_exit:
-			Settings.save_before_closing()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and Settings.save_before_closing():
 		GlobInput.global_input.stop_hook()
 		get_tree().quit()
 		OS.kill(OS.get_process_id())
