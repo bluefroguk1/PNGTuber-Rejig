@@ -2,42 +2,49 @@
 extends Control
 class_name Monitor
 
-const ALL_SCREENS = 9999
+const ALL_SCREENS = ScreenMapping.ALL_SCREENS
 var current_screen = ALL_SCREENS
 var coords : Vector2 = Vector2(0,0)
 var global_coords : Vector2 = Vector2(0,0)
 var screen_count = 0
 
-var _cached_screen_positions = {}
+# Asking the system is slow, and every sprite needs these each tick, so they are refreshed once a second.
+var screens : Array[Rect2] = []
+var window_screen : int = 0
 
-func get_cached_screen_position(screen: int):
-	if _cached_screen_positions.has(screen):
-		return _cached_screen_positions.get(screen)
-	var _position
-	if current_screen == ALL_SCREENS:
-		_position = DisplayServer.screen_get_position(DisplayServer.SCREEN_PRIMARY)
-	else:
-		_position = DisplayServer.screen_get_position(screen)
-	_cached_screen_positions[screen] = _position
-	return _position
-	
-var _cached_screen
-var _cached_screen_size = Vector2.ZERO
-func get_screen_size():
-	if _cached_screen == current_screen:
-		return _cached_screen_size
-	_cached_screen = current_screen
-	if current_screen == Monitor.ALL_SCREENS:
-		_cached_screen_size =  DisplayServer.screen_get_size(DisplayServer.SCREEN_PRIMARY)
-	else:
-		var idx = clamp(current_screen, 0, DisplayServer.get_screen_count() - 1)
-		_cached_screen_size = DisplayServer.screen_get_size(idx)
-	return _cached_screen_size
+func update_screens() -> void:
+	screen_count = DisplayServer.get_screen_count()
+	window_screen = DisplayServer.window_get_current_screen()
+	screens.clear()
+	for i in screen_count:
+		screens.append(Rect2(DisplayServer.screen_get_position(i), DisplayServer.screen_get_size(i)))
+	if screens.is_empty():
+		# No screen is reported when running headless.
+		screens.append(Rect2(Vector2.ZERO, get_window().size))
+
+## Screen the mouse is measured against, see ScreenMapping.reference_screen().
+func get_reference_screen() -> Rect2:
+	return screens[ScreenMapping.reference_screen(current_screen, window_screen, screens.size())]
+
+func get_tracked_area() -> Rect2:
+	return ScreenMapping.tracked_area(current_screen, screens)
+
+func get_screen_size() -> Vector2:
+	return get_reference_screen().size
+
 var viewport_mouse_position: Vector2 = Vector2.ZERO
 
 func _ready():
-	screen_count = DisplayServer.get_screen_count()
+	update_screens()
+	var timer := Timer.new()
+	timer.timeout.connect(update_screens)
+	add_child(timer)
+	timer.start(1.0)
 	viewport_mouse_position = get_viewport().get_mouse_position()
+
+func _process(_delta: float) -> void:
+	if GlobInput.global_input.is_action_just_pressed(GazeLock.ACTION):
+		GazeLock.toggle()
 
 func _physics_process(_delta: float) -> void:
 	if current_screen == ALL_SCREENS:

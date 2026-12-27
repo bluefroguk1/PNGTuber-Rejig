@@ -36,7 +36,6 @@ func _ready():
 	
 	Global.theme_update.connect(update_theme)
 	Global.file_dialog = %FileDialog
-	%FileDialog.use_native_dialog = true
 	update_theme(Settings.current_theme)
 	await get_tree().create_timer(0.1).timeout
 	Global.update_ui_pieces.emit()

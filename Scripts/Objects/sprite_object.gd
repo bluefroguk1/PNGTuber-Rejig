@@ -241,10 +241,7 @@ func get_state(id):
 		if get_value("advanced_lipsync"):
 			%Sprite2D.hframes = 6
 
-		if !get_value("should_blink"):
-			%Modifier1.show()
-		else:
-			%ReactionConfig.update_to_mode_change(Global.mode)
+		%ReactionConfig.update_to_mode_change(Global.mode)
 
 		if get_value("fade"):
 			trigger_fade(visible)

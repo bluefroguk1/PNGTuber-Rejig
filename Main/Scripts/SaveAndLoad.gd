@@ -203,7 +203,8 @@ func save_data():
 			'base_mass' : Global.throwable_spawner.base_mass,
 			'time_variance' : Global.throwable_spawner.time_variance,
 			
-		}
+		},
+		"gaze_lock_event" : GazeLockBinding.current_event(),
 	}
 
 func save_model(path: String) -> bool:
@@ -313,6 +314,9 @@ func load_model(path: String, load_dict: Dictionary) -> void:
 
 	var state_count = get_tree().get_nodes_in_group("StateButtons").size()
 	for i in get_tree().get_nodes_in_group("Sprites"):
+		if i.states.size() > state_count:
+			# Older PSD imports saved one state too many, which a new state would then pick up.
+			i.states.resize(state_count)
 		if i.states.size() != state_count:
 			var to_add = state_count - i.states.size()
 			for l in range(to_add):
@@ -401,6 +405,8 @@ func load_model(path: String, load_dict: Dictionary) -> void:
 			throw.recreate_audio()
 			Global.throwable_spawner.selected_items.append(throw)
 			
+
+	GazeLockBinding.restore_from_model(load_dict)
 
 	Global.main.get_node("%Marker").current_screen = Global.settings_dict.monitor
 	Global.save_path = path

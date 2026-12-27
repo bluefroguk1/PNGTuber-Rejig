@@ -9,10 +9,10 @@ func _toggled(toggle):
 	set_process_input(toggle)
 	if toggle:
 		text = "TR_AWAITING_INPUT"
-		grab_focus()
+		# With focus, Space and Enter would press this button instead of being bound.
+		release_focus()
 	else:
 		update_key_text()
-		release_focus()
 
 
 func _input(event: InputEvent) -> void:

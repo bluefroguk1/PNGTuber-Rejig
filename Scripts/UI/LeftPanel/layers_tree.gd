@@ -34,119 +34,49 @@ func _notification(what: int) -> void:
 		held_item.clear()
 
 func move_stuff(item: TreeItem, other_item: TreeItem, at_position: Vector2) -> void:
-	if item == other_item: return
-	var children : Array = get_all_layeritems(item, true)
-	if item in children: return
+	if item == other_item or other_item in get_all_layeritems(item, true): return
 
-	var drop = get_drop_section_at_position(at_position)
-	if item == null: return
-	#data['sprite_object']
-	var obj  : Node2D = null
-	var obj_2 : Node2D = null
-	
-	var test : Variant = other_item.get_metadata(0)
-	if test != null && test is Dictionary:
-		var data : Dictionary = other_item.get_metadata(0)
-		obj = data['sprite_object']
-		
-	var data_2 : Dictionary = item.get_metadata(0)
-	obj_2 = data_2['sprite_object']
+	var drop : int = get_drop_section_at_position(at_position)
+	if other_item == get_root():
+		drop = 0
+	var old_parent : TreeItem = item.get_parent()
+	var old_index : int = item.get_index()
+	var new_parent : TreeItem = other_item if drop == 0 else other_item.get_parent()
 
-	var sprite = obj_2
-	var og_pos: Vector2 = sprite.global_position
-	
-	if obj && obj_2:
-		move_sprite_reparent(obj, obj_2, item, other_item, drop)
+	if drop == 0 or old_parent != new_parent:
+		old_parent.remove_child(item)
+		new_parent.add_child(item)
+	if drop == 1:
+		item.move_after(other_item)
+	elif drop == -1:
+		item.move_before(other_item)
 
-	elif obj_2 && obj == null:
-		move_sprite_to_container(obj_2, item, other_item, drop)
-
-	finalize_move(obj_2, og_pos) 
-
+	update_sprite_parent(item)
+	UndoRedoManager.push_data(add_to_undo_history(item, old_parent, old_index))
 	Global.reinfo.emit()
+	await get_tree().physics_frame
+	recolor_layer()
 
-func move_sprite_reparent(obj, obj_2, item, other_item, drop) -> void:
-	var old_parent = item.get_parent()
-	var old_index = item.get_index()
-	var undo_data = {}
-	
-	if drop == 0:
-		obj_2.get_parent().remove_child(obj_2)
-		obj.sprite_object.add_child(obj_2)
-		obj_2.parent_id = obj.sprite_id
-		
+## Puts [param item] at [param index] under [param parent]. Used by undo and redo.
+func place_item(item: TreeItem, parent: TreeItem, index: int) -> void:
+	if item.get_parent():
 		item.get_parent().remove_child(item)
-		other_item.add_child(item)
-		
-	elif drop == 1:
-		if item.get_parent() != other_item.get_parent():
-			obj_2.get_parent().remove_child(obj_2)
-			obj.get_parent().add_child(obj_2)
-			obj_2.parent_id = obj.parent_id
+	parent.add_child(item)
+	if index < parent.get_child_count() - 1:
+		item.move_before(parent.get_child(index))
+	update_sprite_parent(item)
 
-			item.get_parent().remove_child(item)
-			other_item.add_child(item)
-
-		item.move_after(other_item)
-		obj_2.get_parent().move_child(obj_2, obj.get_index() + 1)
-		
-	elif drop == -1:
-		if item.get_parent() != other_item.get_parent():
-			obj_2.get_parent().remove_child(obj_2)
-			obj.get_parent().add_child(obj_2)
-			obj_2.parent_id = obj.parent_id
-			item.get_parent().remove_child(item)
-			other_item.add_child(item)
-			
-		item.move_before(other_item)
-		obj_2.get_parent().move_child(obj_2, obj.get_index())
-			
-	undo_data = add_to_undo_history(item, old_parent, old_index)
-	UndoRedoManager.push_data(undo_data)
-
-func move_sprite_to_container(obj_2, item, other_item, drop) -> void:
-	var old_parent = item.get_parent()
-	var old_index = item.get_index()
-	var undo_data = {}
-	
-	if drop == 0:
-		obj_2.get_parent().remove_child(obj_2)
-		Global.sprite_container.add_child(obj_2)
-		obj_2.parent_id = 0
-		
-		item.get_parent().remove_child(item)
-		other_item.add_child(item)
-		
-	elif drop == 1:
-		if item.get_parent() != other_item.get_parent():
-			obj_2.get_parent().remove_child(obj_2)
-			Global.sprite_container.add_child(obj_2)
-			obj_2.parent_id = 0
-			item.get_parent().remove_child(item)
-			other_item.get_parent().add_child(item)
-			
-		item.move_after(other_item)
-	elif drop == -1:
-		if item.get_parent() != other_item.get_parent():
-			obj_2.get_parent().remove_child(obj_2)
-			Global.sprite_container.add_child(obj_2)
-			obj_2.parent_id = 0
-			item.get_parent().remove_child(item)
-			other_item.get_parent().add_child(item)
-			
-		item.move_before(other_item)
-	undo_data = add_to_undo_history(item, old_parent, old_index)
-	UndoRedoManager.push_data(undo_data)
+## Makes the scene match the list: same parent, and same order among the siblings.
+func update_sprite_parent(item: TreeItem) -> void:
+	var parent : TreeItem = item.get_parent()
+	var parent_data = parent.get_metadata(0)
+	item.get_metadata(0).sprite_object.move_to_parent(parent_data.sprite_object if parent_data else null)
+	for child in parent.get_children():
+		var sprite : SpriteObject = child.get_metadata(0).sprite_object
+		sprite.get_parent().move_child(sprite, -1)
 
 func valid_items(item: Variant, other: Variant) -> bool:
 	return item != null and is_instance_valid(item) and other != null and is_instance_valid(other) and other is TreeItem
-
-func finalize_move(sprite, og_pos: Vector2) -> void:
-	sprite.global_position = og_pos
-	sprite.sprite_data.position = sprite.position
-	sprite.save_state(Global.current_state)
-	await get_tree().physics_frame
-	recolor_layer()
 
 func add_to_undo_history(item, old_parent, old_index) -> Dictionary:
 	return {

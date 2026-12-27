@@ -1,5 +1,7 @@
 extends Node
 
+const WindowPolicy := preload("res://Main/Scripts/mac_window_policy.gd")
+
 signal theme_changed
 signal file_error
 
@@ -61,6 +63,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	phys_jitter = 0.5,
 	dev_mode = false,
 	use_glob_input = false,
+	native_file_dialogs = true,
 }
 var save_location = ""
 var autosave_location = ""
@@ -115,6 +118,7 @@ func setup_auto_save():
 		save_timer.stop()
 
 func _ready():
+	get_tree().node_added.connect(_on_node_added)
 	save_timer.timeout.connect(auto_save)
 	save_timer.one_shot = true
 	add_child(save_timer)
@@ -135,20 +139,23 @@ func _ready():
 			theme_settings.merge(info, true)
 			theme_settings.theme_id = info.theme_id
 			loaded_UI(theme_settings.theme_id)
+			apply_native_file_dialogs()
 			
-			if theme_settings.screen_window == 0:
-				get_window().mode = get_window().MODE_WINDOWED
-			elif theme_settings.screen_window == 1:
+			if theme_settings.screen_window == 2:
+				# Older versions saved the size and position of the minimized window, which are no use.
+				center_window()
+			# Move first: a window is maximized on the screen it is on.
+			get_window().position = theme_settings.screen_pos
+			if theme_settings.screen_window == 1:
 				get_window().mode = get_window().MODE_MAXIMIZED
-			elif theme_settings.screen_window == 2:
-				get_window().mode = get_window().MODE_MINIMIZED
+			else:
+				get_window().mode = get_window().MODE_WINDOWED
 			
 			if theme_settings.borders:
 				get_window().borderless = false
 			elif !theme_settings.borders:
 				get_window().borderless = true
 			get_window().always_on_top = theme_settings.always_on_top
-			get_window().position = theme_settings.screen_pos
 			window_position = theme_settings.screen_pos
 			
 			update_tracking_backend()
@@ -170,6 +177,8 @@ func _ready():
 	
 	await get_tree().create_timer(0.05).timeout
 	get_window().size = Settings.theme_settings.screen_size
+	if OS.has_feature("macos"):
+		restore_window_if_offscreen()
 	check_ui()
 #	top_bar.check_data()
 	if top_bar != null && is_instance_valid(top_bar):
@@ -248,13 +257,14 @@ func scale_window():
 	get_tree().get_root().get_window().content_scale_factor = theme_settings.ui_scaling
 
 func window_size_changed():
+	if get_window().mode == get_window().MODE_MINIMIZED:
+		return
+
 	Settings.theme_settings.screen_size = get_window().size
 	Settings.theme_settings.screen_pos = get_window().position
 	window_position = get_window().position
 	if get_window().mode == get_window().MODE_MAXIMIZED:
 		Settings.theme_settings.screen_window = 1
-	elif get_window().mode == get_window().MODE_MINIMIZED:
-		Settings.theme_settings.screen_window = 2
 	else:
 		Settings.theme_settings.screen_window = 0
 		
@@ -262,6 +272,20 @@ func window_size_changed():
 		if Global.main.has_node("%WindowSize"):
 			Global.main.get_node("%WindowSize").text = tr("TR_WINDOW_SIZE") + " " + str(Settings.theme_settings.screen_size)
 	save()
+
+func restore_window_if_offscreen() -> void:
+	var window_rect := Rect2i(get_window().position, get_window().size)
+	var usable_rects: Array[Rect2i] = []
+	for screen in DisplayServer.get_screen_count():
+		usable_rects.append(DisplayServer.screen_get_usable_rect(screen))
+	var primary_rect := DisplayServer.screen_get_usable_rect(DisplayServer.get_primary_screen())
+	var restored_position: Variant = WindowPolicy.restored_position(window_rect, usable_rects, primary_rect)
+	if restored_position == null:
+		return
+
+	# Keep the title bar reachable when a display was disconnected or the saved
+	# geometry no longer intersects any usable screen area.
+	get_window().position = restored_position
 
 func check_ui():
 	if top_bar != null && is_instance_valid(top_bar):
@@ -329,6 +353,14 @@ func center_window():
 	var ds = DisplayServer.screen_get_size(i)
 	get_window().position = DisplayServer.screen_get_position(i) + Vector2i(ds.x/2- get_window().size.x/2,ds.y/2- get_window().size.y/2)
 	window_size_changed()
+
+func apply_native_file_dialogs():
+	for dialog in get_tree().root.find_children("*", "FileDialog", true, false):
+		dialog.use_native_dialog = theme_settings.native_file_dialogs
+
+func _on_node_added(node : Node):
+	if node is FileDialog:
+		node.use_native_dialog = theme_settings.native_file_dialogs
 
 func set_always_on_top(toggle):
 	Settings.theme_settings.always_on_top = toggle

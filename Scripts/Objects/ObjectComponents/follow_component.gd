@@ -81,34 +81,35 @@ func process_follow(delta: float) -> void:
 	update_position(dir, dist, delta)
 
 func follow_calculation(_delta = 0.0):
+	mouse_coords = GazeLock.pick(mouse_coords, _live_mouse_coords)
+	return mouse_coords
+
+func _live_mouse_coords() -> Vector2:
 	var main_marker = Global.main.get_node("%Marker")
 	if WindowHandler.windows:
 		mouse_coords = Vector2.ZERO
 		if main_marker.current_screen == Monitor.ALL_SCREENS or main_marker.mouse_in_current_screen():
-			mouse_coords = get_mouse_coords(main_marker, 0)
+			mouse_coords = get_mouse_coords(main_marker)
 	elif main_marker.current_screen != Monitor.ALL_SCREENS:
 		if !main_marker.mouse_in_current_screen() && Global.settings_dict.snap_out_of_bounds:
 			mouse_coords = Vector2.ZERO
 		else:
-			mouse_coords = get_mouse_coords(main_marker, main_marker.current_screen)
+			mouse_coords = get_mouse_coords(main_marker)
 	else:
-		mouse_coords = get_mouse_coords(main_marker, 0)
+		mouse_coords = get_mouse_coords(main_marker)
 	return mouse_coords
 
-func get_mouse_coords(main_marker : Monitor, screen : int) -> Vector2:
+func get_mouse_coords(main_marker : Monitor) -> Vector2:
 	var m : Vector2 = GlobInput.mouse_coords
 	
 	if actor.get_value("use_object_pos"):
-		var screen_offset : Vector2 = Vector2(main_marker.get_cached_screen_position(screen))
-		var screen_mouse = m
-		var embedder_mouse = screen_mouse - Vector2(Settings.window_position) - screen_offset
+		var embedder_mouse = m - Vector2(Settings.window_position)
 		var viewport_mouse = (get_viewport().get_screen_transform().affine_inverse() * get_viewport().get_final_transform().affine_inverse()) * embedder_mouse
 		var offset_object : Node2D = actor.get_node('%Origin')
 		var global = offset_object.get_canvas_transform().affine_inverse() * viewport_mouse
 		return (offset_object.get_global_transform().affine_inverse() * global)
 	else:
-		var display_size = main_marker.get_screen_size() * 0.5
-		return m - display_size
+		return m - main_marker.get_reference_screen().get_center()
 
 func update_controller_inputs() -> void:
 	axis_left = Input.get_vector("ControllerLeft", "ControllerRight", "ControllerUp", "ControllerDown")

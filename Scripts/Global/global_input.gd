@@ -1,28 +1,21 @@
 extends Node
 
 var global_input : GlobalInput = GlobalInput.new()
+## Mouse position on the desktop, kept inside the tracked screen or screens.
 var mouse_coords : Vector2 = Vector2.ZERO
 
-@onready var check : bool = OS.has_feature("linux") or OS.has_feature("linuxbsd")
-
+func _ready() -> void:
+	# It only polls the keyboard and mouse while it is in the tree.
+	# It goes first, or nodes that run before it would see the same press twice.
+	global_input.process_priority = -1
+	add_child(global_input)
 
 func _process(_delta: float) -> void:
-	var screen_pos: Vector2
-	var screen_size: Vector2
-	var main_marker : Monitor = Global.main.get_node("%Marker")
-	
-	if is_instance_valid(main_marker):
-		screen_pos = main_marker.get_cached_screen_position(main_marker.current_screen)
-		screen_size = main_marker.get_screen_size()
-	else:
-		screen_pos = DisplayServer.screen_get_position(0)
-		screen_size = DisplayServer.screen_get_size(0)
-	
-	mouse_coords = global_input.get_virtual_mouse_position()
-	mouse_coords = mouse_coords.clamp(screen_pos, screen_pos + screen_size)
-
-	if is_instance_valid(main_marker):
-		var screen_offset : Vector2 = Vector2(main_marker.get_cached_screen_position(main_marker.current_screen))
-		mouse_coords = mouse_coords - screen_offset
-
-	global_input.update_virtual_mouse(1.0, screen_pos, screen_size, true)
+	if !is_instance_valid(Global.main):
+		return
+	var marker : Monitor = Global.main.get_node("%Marker")
+	if marker.screens.is_empty():
+		return
+	var area := marker.get_tracked_area()
+	mouse_coords = global_input.get_virtual_mouse_position().clamp(area.position, area.end)
+	global_input.update_virtual_mouse(1.0, area.position, area.size, true)
