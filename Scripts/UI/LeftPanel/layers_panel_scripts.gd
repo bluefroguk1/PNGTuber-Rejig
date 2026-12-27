@@ -324,14 +324,7 @@ func _on_unlink_button_pressed() -> void:
 				continue
 			else:
 				has_unlinked = true
-				var og_pos = sprite.global_position
-				sprite.get_parent().remove_child(sprite)
-				sprite.parent_id = 0
-				Global.sprite_container.add_child(sprite)
-				await get_tree().physics_frame
-				sprite.global_position = og_pos
-				sprite.sprite_data.position = sprite.position
-				sprite.save_state(Global.current_state)
+				sprite.move_to_parent(null)
 	if has_unlinked:
 		Global.remake_layers.emit()
 

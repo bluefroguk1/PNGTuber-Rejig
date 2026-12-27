@@ -407,6 +407,46 @@ func reparent_obj(parent, no_global : bool = false):
 				%Sprite2D.add_child(i)
 				i.global_position = og_pos
 
+## Moves this object under [param new_parent] (null for the model itself) so that it
+## stays where it is on screen, in every state and not only the one being shown.
+func move_to_parent(new_parent : SpriteObject) -> void:
+	var old_parent := get_parent().owner as SpriteObject
+	parent_id = new_parent.sprite_id if new_parent else 0
+	if new_parent == old_parent:
+		return
+
+	for id in states.size():
+		if id == Global.current_state or states[id].is_empty():
+			continue
+		var new_space := get_children_space(new_parent, id)
+		if !is_zero_approx(new_space.determinant()):
+			states[id].position = new_space.affine_inverse() * (get_children_space(old_parent, id) * states[id].position)
+
+	var og_pos := global_position
+	get_parent().remove_child(self)
+	if new_parent:
+		new_parent.sprite_object.add_child(self)
+	else:
+		Global.sprite_container.add_child(self)
+	global_position = og_pos
+	sprite_data.position = position
+	states[Global.current_state] = sprite_data.duplicate(true)
+
+## Where the children of [param obj] sit in a given state, relative to the model.
+static func get_children_space(obj : SpriteObject, id : int) -> Transform2D:
+	var space := Transform2D.IDENTITY
+	while obj:
+		var data : Dictionary = obj.sprite_data
+		if id < obj.states.size() and !obj.states[id].is_empty():
+			data = obj.states[id]
+		var flip := Vector2(
+			-1.0 if data.get("flip_sprite_h", data.get("flip_h", false)) else 1.0,
+			-1.0 if data.get("flip_sprite_v", data.get("flip_v", false)) else 1.0)
+		space = (Transform2D(data.rotation, data.scale, 0.0, data.position)
+			* Transform2D(0.0, flip, 0.0, data.offset) * space)
+		obj = obj.get_parent().owner as SpriteObject
+	return space
+
 func image_replaced(image_date : ImageData):
 	if !get_value("folder"):
 		if image_date == referenced_data:
