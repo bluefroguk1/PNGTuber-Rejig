@@ -130,10 +130,7 @@ func get_state(id):
 		%Sprite2D.set_clip_children_mode(get_value("clip"))
 		
 		rotation = get_value("rotation")
-		if !get_value("should_blink"):
-			%Modifier1.show()
-		else:
-			%ReactionConfig.update_to_mode_change(Global.mode)
+		%ReactionConfig.update_to_mode_change(Global.mode)
 
 		if get_value("fade"):
 			trigger_fade(visible)

@@ -307,6 +307,9 @@ func load_model(path: String) -> void:
 
 	var state_count = get_tree().get_nodes_in_group("StateButtons").size()
 	for i in get_tree().get_nodes_in_group("Sprites"):
+		if i.states.size() > state_count:
+			# Older PSD imports saved one state too many, which a new state would then pick up.
+			i.states.resize(state_count)
 		if i.states.size() != state_count:
 			var to_add = state_count - i.states.size()
 			for l in range(to_add):

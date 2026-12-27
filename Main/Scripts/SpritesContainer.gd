@@ -238,7 +238,7 @@ func set_mc_bouncy():
 
 func set_mc_one_bounce():
 	if get_parent().position.y > -16:
-		yVel = state_param_mo.bounce_energy * -1
+		yVel = state_param_mc.bounce_energy * -1
 
 func set_mc_wobble():
 	position.x = lerp(position.x, sin(tick*state_param_mc.xFrq)*state_param_mc.xAmp, 0.08)

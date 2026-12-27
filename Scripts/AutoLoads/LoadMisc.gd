@@ -265,6 +265,7 @@ func add_object_to_scene(image_data, add_as_appendage : bool = false, folder : b
 		Global.update_layers.emit(0, spawn, "Sprite")
 		ImageTrimmer.set_thumbnail(spawn.treeitem)
 	var states = get_tree().get_nodes_in_group("StateButtons").size()
+	spawn.states = []
 	for i in states:
 		spawn.states.append(spawn.sprite_data.duplicate(true))
 	 

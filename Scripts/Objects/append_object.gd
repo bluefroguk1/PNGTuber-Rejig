@@ -183,10 +183,7 @@ func get_state(id):
 		else:
 			%Sprite2D.scale.y = 1
 		
-		if !get_value("should_blink"):
-			%Modifier1.show()
-		else:
-			%ReactionConfig.update_to_mode_change(Global.mode)
+		%ReactionConfig.update_to_mode_change(Global.mode)
 			
 		if get_value("fade"):
 			trigger_fade(visible)

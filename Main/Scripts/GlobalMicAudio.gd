@@ -13,7 +13,8 @@ var speech_value : float :
 		if value >= Global.settings_dict.volume_limit:
 			if not has_spoken:
 				delay = 100.0
-				Global.speaking.emit()
+				if not has_delayed:
+					Global.speaking.emit()
 				has_delayed = true
 				has_spoken = true
 
