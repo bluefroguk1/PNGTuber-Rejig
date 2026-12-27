@@ -78,30 +78,29 @@ func _enter_tree() -> void:
 
 func save_before_closing():
 	if theme_settings.save_on_exit:
-		if FileAccess.file_exists(Global.save_path):
-			SaveAndLoad.save_file(Global.save_path)
-		else:
-			DirAccess.make_dir_absolute(autosave_location)
-			SaveAndLoad.save_file(autosave_location + "/" + str(randi()))
+		save_current()
 		window_size_changed()
 	save()
 	get_tree().quit()
 
+## Saves the open project to its own file, or to a new autosave if it has none.
+func save_current() -> bool:
+	if FileAccess.file_exists(Global.save_path) and !Global.save_path.begins_with("res://"):
+		return SaveAndLoad.save_file(Global.save_path)
+	if get_tree().get_nodes_in_group("Sprites").is_empty():
+		return false
+	DirAccess.make_dir_recursive_absolute(autosave_location)
+	var stamp := Time.get_datetime_string_from_system().replace("T", "_").replace(":", "-")
+	return SaveAndLoad.save_file(autosave_location.path_join("Autosave_" + stamp + ".pngRemix"))
+
 func save() -> void:
-	var save_file := FileAccess.open(save_location, FileAccess.WRITE)
-	if not save_file:
-		push_error("Settings: failed to open file for writing: %s" % FileAccess.get_open_error())
-		file_error.emit("SAVE_FAILED", FileAccess.get_open_error())
-		return
-	save_file.store_var(theme_settings.duplicate(true))
-	save_file.close()
+	var error := Util.store_var_atomic(save_location, theme_settings)
+	if error != OK:
+		push_error("Settings: failed to save: %s" % error_string(error))
+		file_error.emit("SAVE_FAILED", error)
 
 func auto_save():
-	if FileAccess.file_exists(Global.save_path):
-		SaveAndLoad.save_file(Global.save_path)
-	else:
-		DirAccess.make_dir_absolute(autosave_location)
-		SaveAndLoad.save_file(autosave_location + "/" + str(randi()))
+	save_current()
 	window_size_changed()
 	save()
 	if Global.settings_dict.auto_save:

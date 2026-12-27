@@ -3,6 +3,7 @@ extends Node
 var save_dict: Dictionary = {}
 var can_load_plus: bool = false
 const YIELD_EVERY: int = 25
+const BACKUP_COUNT: int = 5
 
 var import_trimmed: bool = false
 var import_resized: bool = false
@@ -11,8 +12,8 @@ var import_percent: float = 50.0
 @onready var dire: String = Settings.path_helper(Settings.get_writable_base_dir(), "/ExportedAssets")
 @onready var backs_dir: String = Settings.path_helper(Settings.get_writable_base_dir(), "/Backups")
 
-func save_file(path : String):
-	save_model(path)
+func save_file(path : String) -> bool:
+	return save_model(path)
 
 func save_data():
 	var sprites = get_tree().get_nodes_in_group("Sprites")
@@ -208,61 +209,64 @@ func save_data():
 		}
 	}
 
-func save_model(path: String) -> void:
-	Global.save_path = path
+func save_model(path: String) -> bool:
 	save_data()
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if not file:
-		push_error("SaveAndLoad: failed to open for write '%s': %s" % [path, FileAccess.get_open_error()])
+	var error := Util.store_var_atomic(path, save_dict, true)
+	if error != OK:
+		push_error("SaveAndLoad: failed to save '%s': %s" % [path, error_string(error)])
+		save_dict.clear()
 		Global.project_updates.emit("Save Failed!")
-		return
+		return false
 
-	file.store_var(save_dict, true)
-	file.close()
-	
+	Global.save_path = path
 	if !path.begins_with("res://"):
 		save_backup(save_dict, path)
-		await get_tree().process_frame
 
-	Global.project_updates.emit("Project Saved!")
 	save_dict.clear()
+	Global.project_updates.emit("Project Saved!")
+	return true
 
-func load_file(path: String, autoload : bool = false):
-	if !FileAccess.file_exists(path):
-		return
+## Returns false, leaving the open project untouched, if the file can't be read.
+func load_file(path: String, autoload : bool = false) -> bool:
+	can_load_plus = path.get_extension() == "save"
+	if can_load_plus:
+		load_pngplus_file(path)
+		return false
+
+	var load_dict := read_model(path)
+	if load_dict.is_empty():
+		push_error("SaveAndLoad: not a readable model: '%s'" % path)
+		Global.project_updates.emit("Load Failed!")
+		return false
+
 	if autoload:
 		Settings.theme_settings.path = path
 		Settings.save()
-	Global.save_path = path
-	can_load_plus = false
-	if path.get_extension() == "save":
-		can_load_plus = true
-		load_pngplus_file(path)
-
-	else:
-		load_model(path)
-	
+	load_model(path, load_dict)
 	
 	Global.camera_pos.global_position = Global.settings_dict.pan
 	Global.camera.zoom = Global.settings_dict.zoom
+	return true
 
-func load_model(path: String) -> void:
+func read_model(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var data = file.get_var(true)
+	file.close()
+	if data is Dictionary and data.get("sprites_array") is Array and data.get("settings_dict") is Dictionary:
+		return data
+	return {}
+
+func load_model(path: String, load_dict: Dictionary) -> void:
+	# No save path until the objects exist, so a save during loading can't overwrite the file.
+	Global.save_path = ""
 	Global.delete_states.emit()
 	Global.main.clear_sprites()
 	Global.main.get_node("Timer").start()
 	Global.delete_states.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
-
-	var file = FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_error("Failed to open file: %s" % path)
-		return
-	var load_dict = file.get_var(true)
-	file.close()
-
-	if !load_dict.has("sprites_array"):
-		return
 
 	var file_version := ""
 	if "version" in load_dict:
@@ -278,11 +282,8 @@ func load_model(path: String) -> void:
 			Global.settings_dict.monitor = Monitor.ALL_SCREENS
 
 	Global.remake_states.emit(load_dict.settings_dict.states)
-	if !path.begins_with("res://"):
-		Global.save_path = path
-		
-		
 	load_objects(load_dict)
+	Global.save_path = path
 
 	if load_dict.input_array != null:
 		var buttons = get_tree().get_nodes_in_group("StateButtons")
@@ -814,15 +815,19 @@ func make_delta(verts: PackedVector2Array, original : PackedVector2Array) -> Pac
 func save_backup(data: Dictionary, previous_path: String) -> void:
 	if not DirAccess.dir_exists_absolute(backs_dir):
 		DirAccess.make_dir_absolute(backs_dir)
-	var extension := "." + previous_path.get_extension()
-	var base_name := previous_path.get_file().get_basename()
-	var backup_path := backs_dir.path_join(base_name + "_backup" + extension)
-	var file := FileAccess.open(backup_path, FileAccess.WRITE)
-	if not file:
-		push_error("SaveAndLoad: failed to write backup: %s" % backup_path)
-		return
-	file.store_var(data, true)
-	file.close()
+	# Newest is "_backup", then "_backup2" up to "_backup5".
+	for i in range(BACKUP_COUNT, 1, -1):
+		var newer := get_backup_path(previous_path, i - 1)
+		if FileAccess.file_exists(newer):
+			DirAccess.rename_absolute(newer, get_backup_path(previous_path, i))
+	var backup_path := get_backup_path(previous_path, 1)
+	var error := Util.store_var_atomic(backup_path, data, true)
+	if error != OK:
+		push_error("SaveAndLoad: failed to write backup '%s': %s" % [backup_path, error_string(error)])
+
+func get_backup_path(model_path: String, number: int) -> String:
+	var suffix := "_backup" if number == 1 else "_backup%d" % number
+	return backs_dir.path_join(model_path.get_file().get_basename() + suffix + "." + model_path.get_extension())
 
 func export_images(images : Array = []) -> void:
 	if not DirAccess.dir_exists_absolute(dire):

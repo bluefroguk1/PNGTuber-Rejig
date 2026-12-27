@@ -52,11 +52,7 @@ func auto_load_model():
 
 func save_between_sessions():
 	if Global.save_path.begins_with("res://") : return
-	if FileAccess.file_exists(Global.save_path):
-		SaveAndLoad.save_file(Global.save_path)
-	else:
-		DirAccess.make_dir_absolute(Settings.autosave_location)
-		SaveAndLoad.save_file(Settings.autosave_location.path_join(str(randi())))
+	Settings.save_current()
 
 func forced_backup_save():
 	if FileAccess.file_exists(Global.save_path):
@@ -67,6 +63,7 @@ func forced_backup_save():
 		SaveAndLoad.save_data()
 		var sav = SaveAndLoad.save_dict
 		SaveAndLoad.save_backup(sav, SaveAndLoad.backs_dir.path_join(str(randi())+ ".pngRemix"))
+	SaveAndLoad.save_dict.clear()
 
 func update_theme(new_theme : Theme = preload("res://Themes/PurpleTheme/GUITheme.tres")):
 	theme = new_theme

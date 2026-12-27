@@ -176,16 +176,10 @@ func _on_files_id_pressed(id: int) -> void:
 			_add_lipsync_config()
 		6:
 			SaveAndLoad.import_trimmed = false
-			if Global.save_path == null or Global.save_path == "":
-				_check_auto_saves()
-				var save_location: String = Settings.autosave_location + "ReloadedFileBackup" + "/" + str(randi())
-				SaveAndLoad.save_file(save_location)
-				await get_tree().physics_frame
-				SaveAndLoad.load_file(save_location)
-			else:
-				SaveAndLoad.save_file(Global.save_path)
-				await get_tree().physics_frame
-				SaveAndLoad.load_file(Global.save_path)
+			if not Settings.save_current():
+				return
+			await get_tree().physics_frame
+			SaveAndLoad.load_file(Global.save_path)
 		7:
 			SaveAndLoad.export_images(get_tree().get_nodes_in_group("Sprites"))
 		11:

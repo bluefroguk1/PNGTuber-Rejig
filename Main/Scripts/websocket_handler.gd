@@ -400,8 +400,7 @@ func load_model_by_path(model_path: String) -> bool:
 		return false
 	
 	# Use SaveAndLoad directly to load the model
-	SaveAndLoad.load_file(model_path)
-	return true
+	return SaveAndLoad.load_file(model_path)
 
 func move_sprite_by_identifier(identifier: String, target_position: Vector2, duration: float, reset: bool = false, reset_delay: float = 0.0) -> bool:
 	"""Move a sprite to a specific position with animation"""

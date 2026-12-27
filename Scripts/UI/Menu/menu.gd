@@ -24,6 +24,8 @@ func auto_load_model():
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		GlobInput.global_input.stop_hook()
+		if Settings.theme_settings.save_on_exit:
+			Settings.save_before_closing()
 		get_tree().quit()
 		OS.kill(OS.get_process_id())
 

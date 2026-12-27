@@ -56,7 +56,6 @@ func file_dropped(files : PackedStringArray):
 		elif file.get_extension().to_lower() == "pngremix":
 			current_state = State.LoadFile
 			sprite_paths.clear()
-			Global.new_file.emit()
 			SaveAndLoad.load_file(file, true)
 			break
 	
