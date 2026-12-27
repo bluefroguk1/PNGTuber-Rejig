@@ -282,16 +282,26 @@ vec4 multiply(vec4 base, vec4 blend){
 // to avoid unexpected calculating bugs, 4 directions of detection at least are required.
 float checkOutline(vec2 uv, sampler2D OriginTexTure, vec2 TexturePixelSize){
 	float outline = 0.0;
-	float angle_count = (4.0 + line_scale * 3.0);
+	// thick outlines spread a capped number of samples over the same area, each counting for more.
+	float full_rings = floor(line_scale + 0.01);
+	float full_angles = 4.0 + line_scale * 3.0;
+	float rings = min(full_rings, 6.0);
+	float angle_count = min(full_angles, 32.0);
+	float ring_step = full_rings / max(rings, 1.0);
+	float weight = (full_rings * full_angles) / max(rings * angle_count, 1.0);
 	float angle_step = 360.0 / angle_count;
 	for(float angle = 0.0; angle < 360.0; angle += angle_step)
 	{
-		for(float sub_step = 1.0; sub_step < line_scale + 0.01; sub_step += 1.0)
+		float radian = angle * 2.0 * 3.14 / 360.0;
+		vec2 direction = vec2(cos(radian), sin(radian)) * TexturePixelSize;
+		for(float ring = 1.0; ring < rings + 0.01; ring += 1.0)
 		{
-			float radian = angle * 2.0 * 3.14 / 360.0;
-			vec2 offset = vec2(cos(radian), sin(radian)) * TexturePixelSize * sub_step;
-			outline += texture(OriginTexTure, uv + offset).a;
+			outline += textureLod(OriginTexTure, uv + direction * ring * ring_step, 0.0).a * weight;
+			// the result is clamped to 1, so more samples can't change it.
+			if (outline >= 2.5) {
+				return 1.0;
 			}
+		}
 	}
 
 	// easy anti-alias. the transparency within 2.5 pixels of the edge will decrease
