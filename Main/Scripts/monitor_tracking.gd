@@ -18,6 +18,9 @@ func update_screens() -> void:
 	screens.clear()
 	for i in screen_count:
 		screens.append(Rect2(DisplayServer.screen_get_position(i), DisplayServer.screen_get_size(i)))
+	if screens.is_empty():
+		# No screen is reported when running headless.
+		screens.append(Rect2(Vector2.ZERO, get_window().size))
 
 ## Screen the mouse is measured against, see ScreenMapping.reference_screen().
 func get_reference_screen() -> Rect2:
