@@ -27,10 +27,18 @@ func _physics_process(delta: float) -> void:
 		return
 	if actor.rest_mode in [1,3] and rest:
 		reset_modifier()
+	elif is_idle():
+		modifier.rotation = 0.0
 	else:
 
 		update_controller_inputs()
 		update_rotation(delta)
+
+## Velocity following is never idle: its own limits can hold a rotation even with a zero range.
+func is_idle() -> bool:
+	return (is_zero_approx(modifier.rotation)
+		and actor.get_value("rot_min") == 0 and actor.get_value("rot_max") == 0
+		and !actor.get_value("follow_mouse_velocity"))
 
 func reset_modifier() -> void:
 	modifier.rotation = 0.0

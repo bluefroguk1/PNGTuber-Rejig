@@ -27,9 +27,16 @@ func _physics_process(delta: float) -> void:
 		return
 	if actor.rest_mode in [1,3] and rest:
 		reset_modifier()
+	elif is_idle():
+		modifier.scale = Vector2.ONE
 	else:
 		update_controller_inputs()
 		update_scale(delta)
+
+func is_idle() -> bool:
+	return (modifier.scale.is_equal_approx(Vector2.ONE)
+		and actor.get_value("scale_x_min") == 0 and actor.get_value("scale_x_max") == 0
+		and actor.get_value("scale_y_min") == 0 and actor.get_value("scale_y_max") == 0)
 
 func reset_modifier() -> void:
 	modifier.scale = Vector2.ONE
