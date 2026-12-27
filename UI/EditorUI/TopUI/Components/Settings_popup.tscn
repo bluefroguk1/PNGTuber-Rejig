@@ -590,6 +590,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "TR_TRACK_DEV_MODE"
 
+[node name="NativeFileDialogs" type="CheckBox" parent="SettingVbox/SettingsTab/Remix/VBox/GridContainer" unique_id=1846203917]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "TR_NATIVE_FILE_DIALOGS_TOOLTIP"
+theme_override_font_sizes/font_size = 16
+text = "TR_NATIVE_FILE_DIALOGS"
+
 [node name="DevWarning" type="Label" parent="SettingVbox/SettingsTab/Remix/VBox" unique_id=1997408163]
 unique_name_in_owner = true
 visible = false
@@ -661,4 +668,5 @@ popup/item_8/id = 8
 [connection signal="drag_ended" from="SettingVbox/SettingsTab/Remix/VBox/GridContainer/JitterFix" to="SettingsScript" method="_on_jitter_fix_drag_ended"]
 [connection signal="toggled" from="SettingVbox/SettingsTab/Remix/VBox/GridContainer/FollowMouseGlobalInput" to="SettingsScript" method="_on_follow_mouse_global_input_toggled"]
 [connection signal="gui_input" from="SettingVbox/SettingsTab/Remix/VBox/GridContainer/Pickles" to="SettingsScript" method="_on_pickles_gui_input"]
+[connection signal="toggled" from="SettingVbox/SettingsTab/Remix/VBox/GridContainer/NativeFileDialogs" to="SettingsScript" method="_on_native_file_dialogs_toggled"]
 [connection signal="toggled" from="SettingVbox/SettingsTab/Remix/VBox/GridContainer/DevMode" to="SettingsScript" method="_on_dev_mode_toggled"]

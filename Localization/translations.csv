@@ -592,3 +592,5 @@ TR_PHYS_EFF,Physics Effect,Physics Effect
 TR_DISTANCE,Distance,Расстояние
 TR_DEGREE,Degree,Градус
 TR_THROW_FORCE,Throw Force,Сила броска
+TR_NATIVE_FILE_DIALOGS,Use System File Dialogs,Системные окна выбора файлов
+TR_NATIVE_FILE_DIALOGS_TOOLTIP,"Turn this off to use the built-in file window if the system one does not open.","Отключите, чтобы использовать встроенное окно, если системное не открывается."

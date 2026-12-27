@@ -72,6 +72,7 @@ func check_data():
 	%PhysicsSteps.value = Settings.theme_settings.phys_steps
 	%JitterFix.value = Settings.theme_settings.phys_jitter
 	%DevMode.button_pressed = Settings.theme_settings.dev_mode
+	%NativeFileDialogs.button_pressed = Settings.theme_settings.native_file_dialogs
 	%FollowMouseGlobalInput.button_pressed = Settings.theme_settings.use_glob_input
 
 	if OS.has_feature("windows"):
@@ -320,6 +321,12 @@ func check_dev_mode():
 		%DevMode.show()
 		%DevWarning.show()
 
+func _on_native_file_dialogs_toggled(toggled_on: bool) -> void:
+	if change_setting:
+		Settings.theme_settings.native_file_dialogs = toggled_on
+		Settings.apply_native_file_dialogs()
+		Settings.save()
+
 func _on_dev_mode_toggled(toggled_on: bool) -> void:
 	if change_setting:
 		Settings.theme_settings.dev_mode = toggled_on
@@ -332,56 +339,19 @@ func _on_follow_mouse_global_input_toggled(toggled_on: bool) -> void:
 		Settings.save()
 
 func _on_max_fps_item_selected(index: int) -> void:
-	match index:
-		0:
-			Global.settings_dict.max_fps = 8
-		1:
-			Global.settings_dict.max_fps = 10
-		2:
-			Global.settings_dict.max_fps = 12
-		3:
-			Global.settings_dict.max_fps = 15
-		4:
-			Global.settings_dict.max_fps = 30
-		5:
-			Global.settings_dict.max_fps = 60
-		6:
-			Global.settings_dict.max_fps = 90
-		7:
-			Global.settings_dict.max_fps = 120
-		8:
-			Global.settings_dict.max_fps = 240
-	
+	Global.settings_dict.max_fps = int(%MaxFPS.get_item_text(index))
 	Engine.max_fps = Global.settings_dict.max_fps
 
 func match_fps(fps):
-	match fps:
-		8:
-			%MaxFPS.select(0)
-		10:
-			%MaxFPS.select(1)
-		12:
-			%MaxFPS.select(2)
-		15:
-			%MaxFPS.select(3)
-		30:
-			%MaxFPS.select(4)
-		60:
-			%MaxFPS.select(5)
-		90:
-			%MaxFPS.select(6)
-		120:
-			%MaxFPS.select(7)
-		240:
-			%MaxFPS.select(8)
-		0:
-			Global.settings_dict.max_fps = 240
-			Engine.max_fps = Global.settings_dict.max_fps
-			%MaxFPS.select(8)
-		_:
-			Global.settings_dict.max_fps = 60
-			Engine.max_fps = Global.settings_dict.max_fps
-			%MaxFPS.select(5)
+	# 0 meant unlimited, and 10 was stored when picking 12.
+	var wanted : int = {0: 240, 10: 12}.get(int(fps), int(fps))
+	var index : int = range(%MaxFPS.item_count).find_custom(func(i): return int(%MaxFPS.get_item_text(i)) == wanted)
+	if index == -1:
+		wanted = 60
+		index = range(%MaxFPS.item_count).find_custom(func(i): return int(%MaxFPS.get_item_text(i)) == wanted)
+	Global.settings_dict.max_fps = wanted
+	Engine.max_fps = wanted
+	%MaxFPS.select(index)
 
 func _on_freeze_gaze_key_toggled(toggled_on: bool) -> void:
 	binding_freeze_gaze = toggled_on
