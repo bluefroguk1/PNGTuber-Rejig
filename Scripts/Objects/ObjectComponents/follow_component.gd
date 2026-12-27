@@ -38,14 +38,29 @@ func _physics_process(delta: float) -> void:
 	if actor.get_value("follow_type") == 15:
 		target_pos = Vector2.ZERO
 		modifier.position = Vector2.ZERO
+		# Kept current while not following, so switching to a state that follows starts without a jump.
+		mouse_coords = follow_calculation()
 		return
 	if Global.static_view or actor.rest_mode == 5:
 		return
 	if actor.rest_mode in [1,3] and rest:
 		reset_modifier()
 	else:
-		process_follow(delta)
+		if is_idle():
+			target_pos = Vector2.ZERO
+			final_target = Vector2.ZERO
+			modifier.position = Vector2.ZERO
+		else:
+			process_follow(delta)
 		mouse_coords = follow_calculation()
+
+## True when every range is zero and nothing is still easing back, so following can't move anything.
+## Velocity and sprite sheet following are never idle: other code relies on what they compute here.
+func is_idle() -> bool:
+	return (target_pos.is_zero_approx() and modifier.position.is_zero_approx()
+		and actor.get_value("pos_x_min") == 0 and actor.get_value("pos_x_max") == 0
+		and actor.get_value("pos_y_min") == 0 and actor.get_value("pos_y_max") == 0
+		and !actor.get_value("follow_mouse_velocity") and !actor.get_value("animate_to_mouse"))
 
 func reset_modifier() -> void:
 	modifier.position = Vector2.ZERO
