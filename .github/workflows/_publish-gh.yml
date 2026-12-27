@@ -71,7 +71,7 @@ jobs:
         uses: thedoctor0/zip-release@main
         with:
           type: 'zip'
-          filename: 'PNGTuber-Remix-linux-x86_64.zip'
+          filename: 'PNGTuber-Remix-Dev-linux-x86_64.zip'
           directory: 'build/linux/'
 
       - name: Release to ${{ inputs.tag }} tag
@@ -79,7 +79,7 @@ jobs:
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/linux/PNGTuber-Remix-linux-x86_64.zip'
+          files: 'build/linux/PNGTuber-Remix-Dev-linux-x86_64.zip'
 
   publish-windows-zip:
     needs: [publish-gh]
@@ -99,7 +99,7 @@ jobs:
         uses: thedoctor0/zip-release@main
         with:
           type: 'zip'
-          filename: 'PNGTuber-Remix-win32-x86_64.zip'
+          filename: 'PNGTuber-Remix-Dev-win32-x86_64.zip'
           directory: 'build/windows/'
 
       - name: Release to ${{ inputs.tag }} tag
@@ -107,7 +107,7 @@ jobs:
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/windows/PNGTuber-Remix-win32-x86_64.zip'
+          files: 'build/windows/PNGTuber-Remix-Dev-win32-x86_64.zip'
 
   publish-mac-zip:
     needs: [publish-gh]
@@ -128,4 +128,4 @@ jobs:
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/mac/PNGTuber-Remix-macos-universal.zip'
+          files: 'build/mac/PNGTuber-Remix-Dev-macos-universal.zip'

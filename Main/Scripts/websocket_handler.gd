@@ -18,7 +18,7 @@ signal client_disconnected(peer_id: int)
 	set(refuse):
 		if refuse:
 			pending_peers.clear()
-@export var port : int = 9321
+@export var port : int = 9322
 var is_working : bool = false
 
 class PendingPeer:

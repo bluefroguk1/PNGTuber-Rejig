@@ -55,3 +55,6 @@ Icon
 # Temporary files / logs
 *.tmp
 *.log
+
+# Exported builds
+/build/

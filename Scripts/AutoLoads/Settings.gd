@@ -38,7 +38,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	ui_scaling = 1.0,
 	session = 0,
 	auto_activate_websocket = false,
-	websocket_id = 9321,
+	websocket_id = 9322,
 	custom_cursor_editor = true,
 	custom_cursor_preview = true,
 	custom_cursor_path = "",
@@ -366,13 +366,10 @@ func set_ui_pieces(val : int, id : int):
 		theme_settings.hide_bottom_bar = val
 	save()
 
-## Base folder for user-writable files. On macOS the executable sits inside the
-## .app bundle, which is signed and may be read-only (App Translocation), so the
-## user data folder is used instead.
+## Base folder for user-writable files. Never the executable's folder: the official
+## release keeps its settings there, and this version must not share them.
 func get_writable_base_dir() -> String:
-	if OS.has_feature("macos"):
-		return OS.get_user_data_dir()
-	return OS.get_executable_path().get_base_dir()
+	return OS.get_user_data_dir()
 
 func path_helper(path: String, dir: String = "") -> String:
 	var target = ""

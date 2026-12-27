@@ -4,7 +4,7 @@ PNGTuber-Remix includes a built-in WebSocket server that allows external applica
 
 ## Connection Details
 
-- **Default Port**: `9321` (Can be changed in the settings)
+- **Default Port**: `9322` (Can be changed in the settings)
 - **Protocol**: `ws://` (or `wss://` if TLS is configured)
 - **Data Format**: All messages sent and received must be **JSON** objects.
 

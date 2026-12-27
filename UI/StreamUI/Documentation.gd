@@ -7,7 +7,7 @@ static var doc : String = '# PNGTuber Remix WebSocket API Documentation
 This document provides comprehensive documentation for all available WebSocket commands in PNGTuber Remix.
 
 ## Connection Information
-- **Default Port**: 9321
+- **Default Port**: 9322
 - **Protocol**: WebSocket
 - **Message Format**: JSON
 
@@ -546,7 +546,7 @@ Load a different PNGTuber model file for performance optimization or model switc
 ### JavaScript WebSocket Client
 ```javascript
 // Connect to the WebSocket server
-const websocket = new WebSocket("ws://localhost:9321");
+const websocket = new WebSocket("ws://localhost:9322");
 
 websocket.onopen = function() {
 	console.log("Connected to PNGTuber Remix");
@@ -622,7 +622,7 @@ def on_open(ws):
 	ws.send("{"event": "ping"}")
 
 # Connect to WebSocket
-ws = websocket.WebSocketApp("ws://localhost:9321",
+ws = websocket.WebSocketApp("ws://localhost:9322",
 						   on_open=on_open,
 						   on_message=on_message)
 
@@ -696,7 +696,7 @@ Common error types:
 
 ## Troubleshooting
 
-1. **No Response**: Check that the WebSocket server is running on port 9321
+1. **No Response**: Check that the WebSocket server is running on port 9322
 2. **State Not Changing**: 
    - Use `list_states` to see all available states and their exact names
    - Verify state names match exactly (case-sensitive)

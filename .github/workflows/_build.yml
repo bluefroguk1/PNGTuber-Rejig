@@ -43,7 +43,7 @@ jobs:
           EXPORT_DIR="$(readlink -f build)"
           git config --global --add safe.directory /__w/PNGTuber-Remix/PNGTuber-Remix
           git describe --tags --exclude nightly --always > "$EXPORT_DIR/windows/version.txt"
-          godot --headless --verbose --export-release "Windows Desktop" "$EXPORT_DIR/windows/PNGTuber-Remix.exe"
+          godot --headless --verbose --export-release "Windows Desktop" "$EXPORT_DIR/windows/PNGTuber-Remix-Dev.exe"
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
@@ -71,7 +71,7 @@ jobs:
           EXPORT_DIR="$(readlink -f build)"
           git config --global --add safe.directory /__w/PNGTuber-Remix/PNGTuber-Remix
           git describe --tags --exclude nightly --always > "$EXPORT_DIR/linux/version.txt"
-          godot --headless --verbose --export-release "Linux/X11" "$EXPORT_DIR/linux/PNGTuber-Remix.x86_64"
+          godot --headless --verbose --export-release "Linux/X11" "$EXPORT_DIR/linux/PNGTuber-Remix-Dev.x86_64"
           tar -cvf build/linux.tar build/linux
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
@@ -100,7 +100,7 @@ jobs:
           EXPORT_DIR="$(readlink -f build)"
           git config --global --add safe.directory /__w/PNGTuber-Remix/PNGTuber-Remix
           git describe --tags --exclude nightly --always > "$EXPORT_DIR/mac/version.txt"
-          godot --headless --verbose --export-release "macOS" "$EXPORT_DIR/mac/PNGTuber-Remix-macos-universal.zip"
+          godot --headless --verbose --export-release "macOS" "$EXPORT_DIR/mac/PNGTuber-Remix-Dev-macos-universal.zip"
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:

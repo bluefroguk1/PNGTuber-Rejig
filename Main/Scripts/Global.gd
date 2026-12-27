@@ -172,7 +172,7 @@ func _ready():
 	get_window().min_size = Vector2(720,720)
 	add_child(blink_timer)
 	blinking()
-	get_window().title = "PNGTuber-Remix V" + version
+	get_window().title = ProjectSettings.get_setting("application/config/name") + " V" + version
 	current_state = 0
 
 func _exit_tree() -> void:
