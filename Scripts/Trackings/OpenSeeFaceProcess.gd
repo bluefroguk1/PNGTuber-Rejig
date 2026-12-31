@@ -136,7 +136,9 @@ func _kill_leftover() -> void:
 		return
 	# The id may belong to another program by now, so check the name too.
 	var output := []
-	OS.execute("tasklist", ["/FI", "PID eq %d" % old_pid, "/FI", "IMAGENAME eq " + EXE, "/NH"], output)
+	# Full path, so a tasklist.exe planted in the current folder is never run instead.
+	var tasklist := OS.get_environment("SystemRoot").path_join("System32/tasklist.exe")
+	OS.execute(tasklist, ["/FI", "PID eq %d" % old_pid, "/FI", "IMAGENAME eq " + EXE, "/NH"], output)
 	if EXE in "".join(output):
 		OS.kill(old_pid)
 

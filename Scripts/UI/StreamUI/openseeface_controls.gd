@@ -141,9 +141,10 @@ func _locate() -> void:
 func _refresh_status() -> void:
 	var running: bool = Tracker.process.is_running()
 	listening_changed.emit(Tracker.working)
-	start_button.disabled = running or OpenSeeFaceProcess.find_exe().is_empty()
+	var missing := OpenSeeFaceProcess.find_exe().is_empty()
+	start_button.disabled = running or missing
 	stop_button.disabled = not running
-	if OpenSeeFaceProcess.find_exe().is_empty():
+	if missing:
 		status.text = "TR_OSF_NOT_FOUND"
 	elif running:
 		status.text = "TR_OSF_RUNNING" if Tracker.has_recent_data() else "TR_OSF_WAITING"

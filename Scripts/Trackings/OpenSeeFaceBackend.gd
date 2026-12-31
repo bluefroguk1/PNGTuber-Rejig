@@ -114,7 +114,6 @@ func parse_packet(data: PackedByteArray, backend : TrackingBackend) -> Dictionar
 		"3d": 0,
 		"fitError": 0.0,
 		"quaternion": Quaternion.IDENTITY,
-		"euler": Vector3.ZERO,
 		"translation": Vector3.ZERO,
 		"confidence": [],
 		"points": [],
@@ -141,8 +140,6 @@ func parse_packet(data: PackedByteArray, backend : TrackingBackend) -> Dictionar
 	
 	pkg["quaternion"] = convert_osf_quaternion_to_godot(raw_q)
 
-	pkg["euler"] = pkg["quaternion"].get_euler() 
-	
 	pkg["translation"] = Vector3(spb.get_float(), spb.get_float(), spb.get_float())
 	
 	var num_points := 68

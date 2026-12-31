@@ -68,11 +68,8 @@ jobs:
           tar -xvf ./linux.tar
 
       - name: Archive Zip
-        uses: thedoctor0/zip-release@main
-        with:
-          type: 'zip'
-          filename: 'PNGTuber-Remix-Dev-linux-x86_64.zip'
-          directory: 'build/linux/'
+        working-directory: build/linux
+        run: zip -qr PNGTuber-Remix-Dev-linux-x86_64.zip .
 
       - name: Release to ${{ inputs.tag }} tag
         uses: softprops/action-gh-release@v2
@@ -96,11 +93,8 @@ jobs:
           path: 'build/windows/'
 
       - name: Archive Zip
-        uses: thedoctor0/zip-release@main
-        with:
-          type: 'zip'
-          filename: 'PNGTuber-Remix-Dev-win32-x86_64.zip'
-          directory: 'build/windows/'
+        working-directory: build/windows
+        run: zip -qr PNGTuber-Remix-Dev-win32-x86_64.zip .
 
       - name: Release to ${{ inputs.tag }} tag
         uses: softprops/action-gh-release@v2
