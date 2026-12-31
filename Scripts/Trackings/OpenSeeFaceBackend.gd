@@ -18,8 +18,10 @@ func update(delta : float, backend : TrackingBackend = null):
 	if data_package.is_empty():
 		return
 
-	backend.track_rot = data_package["euler"]
-	backend.track_quat = data_package["quaternion"]
+	backend.raw_quat = data_package["quaternion"]
+	var centre: Quaternion = Settings.theme_settings.osf_centre
+	backend.track_quat = backend.raw_quat * centre.inverse()
+	backend.track_rot = backend.track_quat.get_euler()
 
 	backend.track_eye_left = data_package["leftEyeOpen"]
 	backend.track_eye_right = data_package["rightEyeOpen"]

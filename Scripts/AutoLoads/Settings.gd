@@ -58,6 +58,14 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	osf_mouth_strength = -0.05,
 	osf_eye = 0.5,
 	osf_eye2 =  0.5,
+	osf_auto_start = false,
+	osf_path = "",
+	osf_camera = 0,
+	osf_camera_name = "",
+	osf_fps = 30,
+	osf_model = 3,
+	osf_preview = false,
+	osf_centre = Quaternion.IDENTITY,
 	phys_tick_per_frame = 60,
 	phys_steps = 10,
 	phys_jitter = 0.5,
@@ -103,6 +111,8 @@ func save_before_closing() -> bool:
 			return false
 		window_size_changed()
 	save()
+	# Closing from the menu kills this process outright, so the tracker must be stopped here.
+	Tracker.process.stop()
 	return true
 
 func save() -> void:

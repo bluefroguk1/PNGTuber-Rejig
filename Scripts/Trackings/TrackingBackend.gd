@@ -75,6 +75,22 @@ static var osf_pos_strength : float = 10
 static var osf_pos_strength_y : float = 10
 static var osf_mouth_strength : float = -0.05
 var working : bool = false
+var process := OpenSeeFaceProcess.new()
+var raw_quat := Quaternion.IDENTITY
+var last_packet_msec : int = -10000
+
+func _ready() -> void:
+	add_child(process)
+
+## Makes the way the head is turned right now count as straight ahead.
+func recentre() -> void:
+	if not has_recent_data():
+		return
+	Settings.theme_settings.osf_centre = raw_quat
+	Settings.save()
+
+func has_recent_data() -> bool:
+	return Time.get_ticks_msec() - last_packet_msec < 1000
 
 func start_backend():
 	udp = PacketPeerUDP.new()
@@ -89,7 +105,8 @@ func start_backend():
 
 func stop_backend():
 	stop_thread = true
-	udp.close()
+	if udp:
+		udp.close()
 	working = false
 
 func _exit_tree():
@@ -104,6 +121,7 @@ func _udp_receive_loop():
 	while udp.get_available_packet_count() > 0:
 		var packet = udp.get_packet()
 		packet_queue.append(packet)
+		last_packet_msec = Time.get_ticks_msec()
 
 func _physics_process(delta: float) -> void:
 	if current_tracker == null: return
