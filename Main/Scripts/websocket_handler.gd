@@ -33,6 +33,10 @@ class PendingPeer:
 		connect_time = Time.get_ticks_msec()
 
 var tcp_server := TCPServer.new()
+var gate := preload("res://Main/Scripts/websocket_gate.gd").new()
+var subscribers: Array[int] = []
+var last_status := ""
+var status_wait := 0.0
 var pending_peers: Array[PendingPeer] = []
 var peers: Dictionary
 
@@ -42,10 +46,18 @@ func listen(nport: int) -> int:
 		tcp_server.stop()
 		pending_peers.clear()
 		peers.clear()
-	# There is no password, so only programs on this computer may connect.
-	return tcp_server.listen(nport, "127.0.0.1")
+	# There is no password, so only programs on this computer may connect, through
+	# the gate, which refuses web pages. The server itself sits on a private port.
+	var error := tcp_server.listen(0, "127.0.0.1")
+	if error != OK:
+		return error
+	error = gate.listen(nport, tcp_server.get_local_port())
+	if error != OK:
+		tcp_server.stop()
+	return error
 
 func stop() -> void:
+	gate.stop()
 	tcp_server.stop()
 	pending_peers.clear()
 	peers.clear()
@@ -153,6 +165,10 @@ func _connect_pending(p: PendingPeer) -> bool:
 		p.ws.poll()
 		var state := p.ws.get_ready_state()
 		if state == WebSocketPeer.STATE_OPEN:
+			# Anything that skipped the gate doesn't know the private path.
+			if not p.ws.get_requested_url().ends_with("/" + gate.secret):
+				p.ws.close()
+				return true
 			var id := randi_range(2, 1 << 30)
 			peers[id] = p.ws
 			client_connected.emit(id)
@@ -185,11 +201,40 @@ func _connect_pending(p: PendingPeer) -> bool:
 
 		return false
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	poll()
+	_publish_status(delta)
 	
 func _ready() -> void:
 	message_received.connect(_on_message)
+	add_child(gate)
+
+## What a controller needs to light its buttons.
+func get_status() -> Dictionary:
+	var selected = StateButton.selected_state
+	var spawner = Global.throwable_spawner
+	return {
+		"event": "status",
+		"state_id": Global.current_state + 1,
+		"state_name": selected.state_name if selected != null and is_instance_valid(selected) else "",
+		"mic_muted": GlobalMicAudio.muted,
+		"tracking": Tracker.process.is_running(),
+		"throwables_paused": spawner != null and is_instance_valid(spawner) and spawner.is_paused,
+	}
+
+## Sends the status to whoever asked for it, when it changes.
+func _publish_status(delta: float) -> void:
+	status_wait -= delta
+	if status_wait > 0.0 or subscribers.is_empty():
+		return
+	status_wait = 0.2
+	subscribers = subscribers.filter(func(id): return peers.has(id))
+	var status := JSON.stringify(get_status())
+	if status == last_status:
+		return
+	last_status = status
+	for id in subscribers:
+		send(id, status)
 
 func find_sprite_by_identifier(identifier: String):
 	"""Find a sprite object by its name or ID"""
@@ -520,6 +565,31 @@ func _on_message(peer_id: int, message: String):
 						send(peer_id, JSON.stringify({"event": "state", "result": "success", "state_id": state_index + 1, "state_name": state_button.state_name}))
 					else:
 						send(peer_id, JSON.stringify({"event": "state", "result": "failed", "error": "state not found", "identifier": identifier, "available_states": Global.settings_dict.get("states").size()}))
+				"status":
+					send(peer_id, JSON.stringify(get_status()))
+				"subscribe_status":
+					if peer_id not in subscribers:
+						subscribers.append(peer_id)
+					send(peer_id, JSON.stringify(get_status()))
+				"mute_mic":
+					GlobalMicAudio.muted = bool(json_data.get("muted", not GlobalMicAudio.muted))
+					Global.project_updates.emit("Microphone muted" if GlobalMicAudio.muted else "Microphone on")
+					send(peer_id, JSON.stringify({"event": "mute_mic", "result": "success", "mic_muted": GlobalMicAudio.muted}))
+				"tracking":
+					var action = str(json_data.get("action", "toggle"))
+					var ok := true
+					if action == "toggle":
+						action = "stop" if Tracker.process.is_running() else "start"
+					match action:
+						"start":
+							ok = Tracker.process.start()
+						"stop":
+							Tracker.process.stop()
+						"recentre":
+							Tracker.recentre()
+						_:
+							ok = false
+					send(peer_id, JSON.stringify({"event": "tracking", "result": "success" if ok else "failed", "action": action, "tracking": Tracker.process.is_running()}))
 				"general":
 					var key = str(json_data["key"])
 					var actions_found = trigger_sprites_by_physical_key(key)

@@ -4,6 +4,8 @@ var mic_input : MiniAudio = MiniAudio.new()
 
 static var has_spoken : bool = true
 static var has_delayed : bool = true
+## Set by the remote control: the avatar stays quiet while true.
+static var muted : bool = false
 
 static var volume = 0.0
 static var delay = 0.0
@@ -36,7 +38,7 @@ func _exit_tree() -> void:
 	mic_input.stop_audio()
 
 func _physics_process(delta: float) -> void:
-	var peak : float = (mic_input.get_sample()) * Global.settings_dict.sensitivity_limit
+	var peak : float = 0.0 if muted else (mic_input.get_sample()) * Global.settings_dict.sensitivity_limit
 	volume = lerp(volume, peak, 0.1)
 	speech_value = volume
 	speech_delay = delay

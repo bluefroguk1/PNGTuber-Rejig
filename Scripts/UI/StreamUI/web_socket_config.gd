@@ -4,6 +4,14 @@ var can_change : bool = false
 
 func _ready() -> void:
 	WebsocketHandler.port_state.connect(disable_spinbox)
+	var allow_web := CheckBox.new()
+	allow_web.text = "TR_WEBSOCKET_ALLOW_WEB"
+	allow_web.button_pressed = Settings.theme_settings.websocket_allow_web
+	allow_web.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	allow_web.toggled.connect(func(on):
+		Settings.theme_settings.websocket_allow_web = on
+		Settings.save())
+	add_child(allow_web)
 	await get_tree().current_scene.ready
 	await get_tree().create_timer(0.1).timeout
 	check_websocket()

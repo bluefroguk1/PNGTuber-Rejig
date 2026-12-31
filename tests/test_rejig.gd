@@ -1,0 +1,140 @@
+extends Node
+
+## What Rejig 1.5 adds: the remote control gate and commands, the face tracking
+## tab and preview, and keeping settings from the old app name.
+##
+## Writes settings, so run it like test_app.gd:
+##   HOME=<empty folder> godot --headless --path <copy> res://tests/test_rejig.tscn
+## The process exits with code 1 when any check fails.
+
+const PORT := 19322
+
+var failures := 0
+
+
+func _ready() -> void:
+	await get_tree().create_timer(1.0).timeout
+	test_gate_filter()
+	await test_remote_control()
+	test_face_tracking_tab()
+	test_old_settings_are_kept()
+	print("%d check(s) failed" % failures if failures else "All checks passed")
+	get_tree().quit(1 if failures else 0)
+
+
+func check(condition: bool, description: String, detail: Variant = "") -> void:
+	if condition:
+		print("  ok   ", description)
+	else:
+		failures += 1
+		printerr("  FAIL ", description, " ", detail)
+
+
+func test_gate_filter() -> void:
+	var gate := preload("res://Main/Scripts/websocket_gate.gd")
+	var plain := "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+	var web := "GET / HTTP/1.1\r\nHost: 127.0.0.1\r\noRiGiN: https://example.test\r\n\r\n"
+	check(gate.filter_request(plain, "key", false).begins_with("GET /key HTTP/1.1\r\n"), "a program is let through")
+	check(gate.filter_request(web, "key", false).is_empty(), "a web page is refused")
+	check(not gate.filter_request(web, "key", true).is_empty(), "a web page is let through when allowed")
+	check(gate.filter_request("POST / HTTP/1.1\r\n\r\n", "key", false).is_empty(), "anything but GET is refused")
+
+
+func client(url: String, headers := PackedStringArray()) -> WebSocketPeer:
+	var peer := WebSocketPeer.new()
+	peer.handshake_headers = headers
+	peer.connect_to_url(url)
+	for i in 120:
+		peer.poll()
+		if peer.get_ready_state() != WebSocketPeer.STATE_CONNECTING:
+			break
+		await get_tree().process_frame
+	return peer
+
+
+## The next reply, or an empty dictionary when none arrives.
+func reply(peer: WebSocketPeer) -> Dictionary:
+	for i in 120:
+		peer.poll()
+		if peer.get_available_packet_count() > 0:
+			return JSON.parse_string(peer.get_packet().get_string_from_utf8())
+		await get_tree().process_frame
+	return {}
+
+
+func ask(peer: WebSocketPeer, message: Dictionary) -> Dictionary:
+	peer.send_text(JSON.stringify(message))
+	return await reply(peer)
+
+
+func test_remote_control() -> void:
+	Settings.theme_settings.websocket_allow_web = false
+	WebsocketHandler.port = PORT
+	WebsocketHandler.start_websocket_server()
+	var url := "ws://127.0.0.1:%d" % PORT
+
+	var app: WebSocketPeer = await client(url)
+	check(app.get_ready_state() == WebSocketPeer.STATE_OPEN, "a program connects")
+	check((await ask(app, {event = "ping"})).get("event") == "pong", "and is answered")
+
+	var page: WebSocketPeer = await client(url, ["Origin: https://example.test"])
+	check(page.get_ready_state() != WebSocketPeer.STATE_OPEN, "a web page cannot connect", page.get_ready_state())
+
+	var sneak: WebSocketPeer = await client("ws://127.0.0.1:%d" % WebsocketHandler.tcp_server.get_local_port())
+	if sneak.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		check((await ask(sneak, {event = "ping"})).is_empty(), "the private port ignores callers that skip the gate")
+	else:
+		check(true, "the private port ignores callers that skip the gate")
+
+	var status: Dictionary = await ask(app, {event = "subscribe_status"})
+	check(status.get("event") == "status" and status.get("mic_muted") == false, "status can be followed", status)
+	await reply(app)  # the first published copy
+	app.send_text(JSON.stringify({event = "mute_mic", muted = true}))
+	var seen := {}
+	for i in 2:
+		var message: Dictionary = await reply(app)
+		seen[message.get("event")] = message.get("mic_muted")
+	check(seen.get("mute_mic") == true and seen.get("status") == true, "muting is reported to followers", seen)
+	await ask(app, {event = "mute_mic", muted = false})
+	check(not GlobalMicAudio.muted, "the microphone can be turned back on")
+
+	Settings.theme_settings.osf_path = ""
+	var tracking: Dictionary = {}
+	app.send_text(JSON.stringify({event = "tracking", action = "start"}))
+	for i in 3:
+		var message: Dictionary = await reply(app)
+		if message.get("event") == "tracking":
+			tracking = message
+			break
+	check(tracking.get("result") == "failed", "starting tracking without a tracker says so", tracking)
+	app.close()
+	WebsocketHandler.stop()
+
+
+func test_face_tracking_tab() -> void:
+	var tabs := get_tree().root.find_children("FaceTracking", "VBoxContainer", true, false)
+	check(tabs.size() == 1, "there is a face tracking tab", tabs.size())
+	var preview := preload("res://Scripts/UI/StreamUI/face_preview.gd")
+	var frame: Rect2 = preview.frame_rect(Vector2(640, 360), Vector2(320, 400))
+	check(frame == Rect2(0, 110, 320, 180), "the preview keeps the camera's shape", frame)
+	var left: Vector2 = preview.to_preview(Vector2.ZERO, Vector2(640, 360), frame)
+	check(left == Vector2(320, 110), "the preview is a mirror image", left)
+
+
+func test_old_settings_are_kept() -> void:
+	var root := OS.get_user_data_dir().path_join("adopt_test")
+	var old_dir := root.path_join("old")
+	var new_dir := root.path_join("new")
+	DirAccess.make_dir_recursive_absolute(old_dir)
+	DirAccess.make_dir_recursive_absolute(new_dir)
+	var write := func(path: String, text: String): FileAccess.open(path, FileAccess.WRITE).store_string(text)
+	write.call(old_dir.path_join("Preferences.pRDat"), "old")
+	Settings.adopt_old_settings(new_dir, old_dir)
+	check(FileAccess.get_file_as_string(new_dir.path_join("Preferences.pRDat")) == "old", "old settings are copied over")
+	write.call(old_dir.path_join("Preferences.pRDat"), "changed")
+	Settings.adopt_old_settings(new_dir, old_dir)
+	check(FileAccess.get_file_as_string(new_dir.path_join("Preferences.pRDat")) == "old", "but only the first time")
+	for dir in [old_dir, new_dir]:
+		DirAccess.remove_absolute(dir.path_join("Preferences.pRDat"))
+		DirAccess.remove_absolute(dir)
+	DirAccess.remove_absolute(root)

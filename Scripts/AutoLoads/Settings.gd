@@ -59,6 +59,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	osf_eye = 0.5,
 	osf_eye2 =  0.5,
 	udp_port = 11573,
+	websocket_allow_web = false,
 	osf_auto_start = false,
 	osf_path = "",
 	osf_camera = 0,
