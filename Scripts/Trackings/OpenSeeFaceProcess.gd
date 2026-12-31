@@ -73,7 +73,7 @@ func start(automatic: bool = false) -> bool:
 		"-c", str(camera_id()),
 		"-F", str(int(Settings.theme_settings.osf_fps)),
 		"--model", str(int(Settings.theme_settings.osf_model)),
-		"-v", "1" if Settings.theme_settings.osf_preview else "0",
+		"-v", "0",
 		"-s", "1",
 		"-i", Tracker.listen_host,
 		"-p", str(Tracker.listen_port),

@@ -23,7 +23,10 @@ func _ready() -> void:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(status)
 	_check("TR_OSF_AUTO_START", "osf_auto_start", func(): pass)
-	_check("TR_OSF_PREVIEW", "osf_preview", Tracker.process.restart_if_running)
+	var preview := preload("res://Scripts/UI/StreamUI/face_preview.gd").new()
+	preview.visible = Settings.theme_settings.osf_preview
+	_check("TR_OSF_PREVIEW", "osf_preview", func(): preview.visible = Settings.theme_settings.osf_preview)
+	add_child(preview)
 
 	var grid := GridContainer.new()
 	grid.columns = 2

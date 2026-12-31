@@ -77,6 +77,7 @@ static var osf_mouth_strength : float = -0.05
 var working : bool = false
 var process := OpenSeeFaceProcess.new()
 var raw_quat := Quaternion.IDENTITY
+var track_frame_size := Vector2.ZERO
 var last_packet_msec : int = -10000
 
 func _ready() -> void:

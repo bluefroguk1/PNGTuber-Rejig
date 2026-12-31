@@ -30,6 +30,7 @@ func update(delta : float, backend : TrackingBackend = null):
 
 	backend.track_features = data_package["features"]
 	backend.track_points = data_package["points"]
+	backend.track_frame_size = data_package["cam"]
 	backend.track_points3D = data_package["points3D"]
 	backend.track_confidence = data_package["confidence"]
 	

@@ -58,6 +58,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	osf_mouth_strength = -0.05,
 	osf_eye = 0.5,
 	osf_eye2 =  0.5,
+	udp_port = 11573,
 	osf_auto_start = false,
 	osf_path = "",
 	osf_camera = 0,
@@ -150,7 +151,6 @@ func setup_auto_save():
 		save_timer.stop()
 
 func _ready():
-	get_window().title = "%s v%s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")]
 	get_tree().node_added.connect(_on_node_added)
 	save_timer.timeout.connect(auto_save)
 	save_timer.one_shot = true
@@ -193,6 +193,7 @@ func _ready():
 			get_window().always_on_top = theme_settings.always_on_top
 			window_position = theme_settings.screen_pos
 			
+			Tracker.listen_port = theme_settings.udp_port
 			update_tracking_backend()
 		
 	else:
