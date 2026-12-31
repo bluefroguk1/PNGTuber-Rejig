@@ -69,14 +69,14 @@ jobs:
 
       - name: Archive Zip
         working-directory: build/linux
-        run: zip -qr PNGTuber-Remix-Dev-linux-x86_64.zip .
+        run: zip -qr PNGTuber-Rejig-linux-x86_64.zip .
 
       - name: Release to ${{ inputs.tag }} tag
         uses: softprops/action-gh-release@v2
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/linux/PNGTuber-Remix-Dev-linux-x86_64.zip'
+          files: 'build/linux/PNGTuber-Rejig-linux-x86_64.zip'
 
   publish-windows-zip:
     needs: [publish-gh]
@@ -94,14 +94,14 @@ jobs:
 
       - name: Archive Zip
         working-directory: build/windows
-        run: zip -qr PNGTuber-Remix-Dev-win32-x86_64.zip .
+        run: zip -qr PNGTuber-Rejig-win32-x86_64.zip .
 
       - name: Release to ${{ inputs.tag }} tag
         uses: softprops/action-gh-release@v2
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/windows/PNGTuber-Remix-Dev-win32-x86_64.zip'
+          files: 'build/windows/PNGTuber-Rejig-win32-x86_64.zip'
 
   publish-mac-zip:
     needs: [publish-gh]
@@ -122,4 +122,4 @@ jobs:
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/mac/PNGTuber-Remix-Dev-macos-universal.zip'
+          files: 'build/mac/PNGTuber-Rejig-macos-universal.zip'

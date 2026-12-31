@@ -2,13 +2,13 @@ extends Node
 class_name WebsocketDoc
 
 
-static var doc : String = '# PNGTuber Remix WebSocket API Documentation
+static var doc : String = '# PNGTuber Rejig WebSocket API Documentation
 
-This document provides comprehensive documentation for all available WebSocket commands in PNGTuber Remix.
+This document provides comprehensive documentation for all available WebSocket commands in PNGTuber Rejig.
 
 ## Connection Information
 - **Default Port**: 9322
-- **Access**: Only from the computer that runs PNGTuber Remix
+- **Access**: Only from the computer that runs PNGTuber Rejig
 - **Protocol**: WebSocket
 - **Message Format**: JSON
 
@@ -537,7 +537,7 @@ Load a different PNGTuber model file for performance optimization or model switc
 ```
 
 **Supported File Types:**
-- `.pngRemix` - PNGTuber Remix model files
+- `.pngRemix` - PNGTuber Rejig model files
 - `.save` - Legacy format files
 
 ---
@@ -550,7 +550,7 @@ Load a different PNGTuber model file for performance optimization or model switc
 const websocket = new WebSocket("ws://localhost:9322");
 
 websocket.onopen = function() {
-	console.log("Connected to PNGTuber Remix");
+	console.log("Connected to PNGTuber Rejig");
 	
 	// Test connection
 	websocket.send("{"event": "ping"}");
@@ -618,7 +618,7 @@ def on_message(ws, message):
 	print(f"Received: {response}")
 
 def on_open(ws):
-	print("Connected to PNGTuber Remix")
+	print("Connected to PNGTuber Rejig")
 	# Test connection
 	ws.send("{"event": "ping"}")
 

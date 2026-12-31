@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="PNGTuber-Remix Dev"
-config/version="1.4.7"
+config/name="PNGTuber Rejig"
+config/version="1.5"
 run/main_scene="uid://ckgt30cxu04dj"
 run/print_header=false
 config/quit_on_go_back=false
@@ -48,8 +48,8 @@ LanguageManager="*uid://htrtywrh8c4v"
 
 [debug]
 
-settings/crash_handler/message="Please include this when reporting the bug on:https://github.com/MudkipWorld/PNGTuber-Remix/issues"
-settings/crash_handler/message.editor="Please include this when reporting the bug on:https://github.com/MudkipWorld/PNGTuber-Remix/issues"
+settings/crash_handler/message="Please include this when reporting the bug on:https://github.com/bluefroguk1/PNGTuber-Rejig"
+settings/crash_handler/message.editor="Please include this when reporting the bug on:https://github.com/bluefroguk1/PNGTuber-Rejig"
 gdscript/warnings/unused_signal=0
 gdscript/warnings/integer_division=0
 gdscript/warnings/get_node_default_without_onready=0

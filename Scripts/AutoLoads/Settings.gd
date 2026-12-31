@@ -83,7 +83,21 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_POSITION_CHANGED or what == NOTIFICATION_WM_SIZE_CHANGED:
 		window_position = DisplayServer.window_get_position()
 
+# Before 1.5 the app was called this, and kept its settings in a folder of that name.
+const OLD_APP_NAME := "PNGTuber-Remix Dev"
+
+## Copies settings from the old folder the first time the renamed app runs.
+static func adopt_old_settings(new_dir: String, old_dir: String) -> void:
+	if FileAccess.file_exists(new_dir.path_join("Preferences.pRDat")):
+		return
+	for file in ["Preferences.pRDat", "layout.tres"]:
+		var from := old_dir.path_join(file)
+		if FileAccess.file_exists(from):
+			DirAccess.copy_absolute(from, new_dir.path_join(file))
+
 func _enter_tree() -> void:
+	var user_dir := OS.get_user_data_dir()
+	adopt_old_settings(user_dir, user_dir.get_base_dir().path_join(OLD_APP_NAME))
 	save_location = path_helper(get_writable_base_dir(), "/Preferences.pRDat")
 	autosave_location = path_helper(get_writable_base_dir(), "/autosaves")
 	websocket_api = path_helper(get_writable_base_dir(), "/WebsocketDocumentation.txt")
@@ -136,6 +150,7 @@ func setup_auto_save():
 		save_timer.stop()
 
 func _ready():
+	get_window().title = "%s v%s" % [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")]
 	get_tree().node_added.connect(_on_node_added)
 	save_timer.timeout.connect(auto_save)
 	save_timer.one_shot = true

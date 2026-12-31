@@ -4,7 +4,7 @@
 	<img src="https://github.com/MudkipWorld/PNGTuber-Remix/assets/94318023/47bd9ee0-13e3-4ad8-af88-90dd5fa34628" alt="Logo" width="350" height="350">
   </a>
 
-  <h3 align="center">PNGTube-Remix</h3>
+  <h3 align="center">PNGTuber Rejig</h3>
 
   <p align="center">
 	Start PNGTubing in a more interesting and alive way.
@@ -18,6 +18,8 @@
 </div>
 
 ## About The Project
+
+PNGTuber Rejig is a fork of [PNGTube-Remix](https://github.com/MudkipWorld/PNGTuber-Remix) by MudkipWorld. It installs and keeps its settings separately from Remix.
 
 This is a PNGTube (PuppeTube/ PaperDoll-Tube) software made using Godot! It is still development and in its early stages, but fully usable and you can make your custom models in it!
 

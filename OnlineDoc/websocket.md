@@ -1,6 +1,6 @@
-# PNGTuber-Remix WebSocket API Documentation
+# PNGTuber Rejig WebSocket API Documentation
 
-PNGTuber-Remix includes a built-in WebSocket server that allows external applications (like Streamer.bot, TouchPortal, or custom scripts) to interact with the application and trigger various actions dynamically. 
+PNGTuber Rejig includes a built-in WebSocket server that allows external applications (like Streamer.bot, TouchPortal, or custom scripts) to interact with the application and trigger various actions dynamically. 
 
 ## Connection Details
 
