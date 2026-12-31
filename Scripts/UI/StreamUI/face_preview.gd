@@ -9,6 +9,8 @@ const POINT := Color(0.4, 1.0, 0.6)
 
 func _init() -> void:
 	custom_minimum_size = Vector2(0, 180)
+	# A face partly out of the camera's view has points outside the picture.
+	clip_contents = true
 
 
 func _process(_delta: float) -> void:

@@ -17,15 +17,19 @@ func init_switch_session():
 		%Scene.add_child(%MenuScreenPopup.streamer_mode.instantiate())
 
 func auto_load_model():
-	if Settings.theme_settings.auto_load:
-		if FileAccess.file_exists(Settings.theme_settings.path):
+	# A model named on the command line wins over the last one used.
+	var path: String = CommandLine.options.model
+	if path.is_empty() and Settings.theme_settings.auto_load:
+		path = Settings.theme_settings.path
+	if not path.is_empty():
+		if FileAccess.file_exists(path):
 			await get_tree().create_timer(0.1).timeout
-			SaveAndLoad.load_file(Settings.theme_settings.path)
-		elif not Settings.theme_settings.path.is_empty():
+			SaveAndLoad.load_file(path)
+		else:
 			var warning := AcceptDialog.new()
 			warning.theme = Settings.current_theme
 			warning.title = tr("TR_AUTO_LOAD_MODEL")
-			warning.dialog_text = tr("TR_AUTO_LOAD_MODEL_MISSING") % Settings.theme_settings.path
+			warning.dialog_text = tr("TR_AUTO_LOAD_MODEL_MISSING") % path
 			warning.dialog_autowrap = true
 			warning.confirmed.connect(warning.queue_free)
 			warning.canceled.connect(warning.queue_free)

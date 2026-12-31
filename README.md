@@ -80,3 +80,15 @@ Tick "Send to OBS with Spout2" on the WebSocket tab. In OBS, install the
 [Spout2 plugin](https://github.com/Off-World-Live/obs-spout2-plugin), add a "Spout2 Capture" source,
 pick "PNGTuber Rejig" and set Composite mode to "Premultiplied Alpha".
 The library is [godot-spout](https://github.com/buresu/godot-spout) 2.0.1 (MIT, x86_64 files only).
+
+## Starting with options
+
+For shortcuts and launchers such as [Autostarter](https://github.com/bluefroguk1/Autostarter):
+
+```
+--model="C:\Puppets\me.pngRemix" --preview --minimized
+```
+
+- `--model=` opens that model instead of the last one. Give the full path.
+- `--preview` starts in Preview mode.
+- `--minimized` starts minimised. Spout output keeps running; OBS cannot capture a minimised window.

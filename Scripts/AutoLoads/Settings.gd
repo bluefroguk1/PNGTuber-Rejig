@@ -55,7 +55,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	audio_capturer = 2,
 	osf_pos_stren = 10,
 	osf_pos_stren_y = 10,
-	osf_mouth_strength = -0.05,
+	osf_mouth_strength = 0.25,
 	osf_eye = 0.5,
 	osf_eye2 =  0.5,
 	udp_port = 11573,
@@ -177,6 +177,9 @@ func _ready():
 		load_file.close()
 		if info is Dictionary:
 			theme_settings.merge(info, true)
+			# The old default suited the misread tracker data, and would now hold the mouth open.
+			if is_equal_approx(theme_settings.osf_mouth_strength, -0.05):
+				theme_settings.osf_mouth_strength = 0.25
 			theme_settings.theme_id = info.theme_id
 			loaded_UI(theme_settings.theme_id)
 			apply_native_file_dialogs()
@@ -212,6 +215,10 @@ func _ready():
 			file_error.emit("INITIAL_SAVE_ERROR", FileAccess.get_open_error())
 		loaded_UI(theme_settings.theme_id)
 		set_backed_default()
+
+	# After the saved window has been restored, which would undo it.
+	if CommandLine.options.minimized:
+		get_window().mode = Window.MODE_MINIMIZED
 	
 	get_window().size_changed.connect(window_size_changed)
 	

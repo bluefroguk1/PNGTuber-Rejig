@@ -17,6 +17,8 @@ func _ready() -> void:
 	test_gate_filter()
 	await test_remote_control()
 	test_face_tracking_tab()
+	test_tracker_packet()
+	test_startup_options()
 	test_old_settings_are_kept()
 	await test_unsaved_changes()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
@@ -119,6 +121,40 @@ func test_remote_control() -> void:
 		check(answer.get("result") == "failed", "%s on a missing name says so" % event, answer)
 	app.close()
 	WebsocketHandler.stop()
+
+
+## A packet laid out as facetracker.py writes it.
+func test_tracker_packet() -> void:
+	var spb := StreamPeerBuffer.new()
+	spb.put_double(1.0)
+	spb.put_32(0)
+	for value in [640.0, 480.0, 0.9, 0.8]:
+		spb.put_float(value)
+	spb.put_u8(1)
+	# Fit error, quaternion, Euler angles, translation.
+	for value in [0.1, 0.0, 0.0, 0.0, 1.0, 11.0, 12.0, 13.0, 1.0, 2.0, 3.0]:
+		spb.put_float(value)
+	for i in 68:
+		spb.put_float(1.0)
+	for i in 68:
+		spb.put_float(100.0 + i)
+		spb.put_float(200.0 + i)
+	for i in 70 * 3:
+		spb.put_float(0.5)
+	for i in 14:
+		spb.put_float(float(i))
+	var pkg := OpenSeeFaceBackend.new().parse_packet(spb.data_array, null)
+	check(pkg.points[0] == Vector2(100, 200) and pkg.points[67] == Vector2(167, 267), "face points are read in step", pkg.points[0])
+	check(pkg.features.MouthOpen == 12.0 and pkg.features.MouthWide == 13.0, "the mouth reads the mouth values", pkg.features)
+
+
+func test_startup_options() -> void:
+	var parse := CommandLine.parse
+	var plain: Dictionary = parse.call(PackedStringArray(["--headless"]))
+	check(plain.model == "" and not plain.preview and not plain.minimized, "no options by default", plain)
+	var all: Dictionary = parse.call(PackedStringArray(["--model=C:\\My Puppets\\a.pngRemix", "--preview", "--minimised"]))
+	check(all.model == "C:/My Puppets/a.pngRemix" and all.preview and all.minimized, "all three options", all)
+	check(parse.call(PackedStringArray(["--model", "b.pngRemix"])).model == "b.pngRemix", "a separate path works too")
 
 
 func test_face_tracking_tab() -> void:

@@ -1,6 +1,28 @@
 extends Node
 
+## Startup options, e.g. --model="C:/puppets/me.pngRemix" --preview --minimized
+var options := {model = "", preview = false, minimized = false}
+
+
+static func parse(arguments: PackedStringArray) -> Dictionary:
+	var found := {model = "", preview = false, minimized = false}
+	for argument in arguments:
+		match argument:
+			"--preview":
+				found.preview = true
+			"--minimized", "--minimised":
+				found.minimized = true
+			_:
+				# --model=path, --model path, or the path alone.
+				var path := argument.trim_prefix("--model=")
+				if path.to_lower().ends_with(".pngremix"):
+					found.model = path.replace("\\", "/")
+	return found
+
+
 func _ready():
+	# Both lists, so that no "--" is needed in front of the options.
+	options = parse(OS.get_cmdline_args() + OS.get_cmdline_user_args())
 	for argument in OS.get_cmdline_user_args():
 		if argument.contains("="):
 			var key_value = argument.split("=");

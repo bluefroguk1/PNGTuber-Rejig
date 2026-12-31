@@ -48,6 +48,8 @@ func _start() -> void:
 	sender.set("channel_name", SENDER_NAME)
 	sender.set("texture", _stage.get_texture())
 	_stage.add_child(sender)
+	# Godot stops drawing a minimised window unless something else wants the picture.
+	DisplayServer.register_additional_output(self)
 
 
 # The materials are shared, so a changed effect shows here too.
@@ -62,6 +64,7 @@ func _layer(picture: Texture2D, material: Material) -> TextureRect:
 
 func _stop() -> void:
 	if is_instance_valid(_stage):
+		DisplayServer.unregister_additional_output(self)
 		_stage.queue_free()
 	_stage = null
 	_source = null

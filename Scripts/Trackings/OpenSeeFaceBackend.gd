@@ -141,6 +141,8 @@ func parse_packet(data: PackedByteArray, backend : TrackingBackend) -> Dictionar
 	
 	pkg["quaternion"] = convert_osf_quaternion_to_godot(raw_q)
 
+	# The head angles again, as Euler. Unused, but skipping them shifts all that follows.
+	spb.seek(spb.get_position() + 12)
 	pkg["translation"] = Vector3(spb.get_float(), spb.get_float(), spb.get_float())
 	
 	var num_points := 68

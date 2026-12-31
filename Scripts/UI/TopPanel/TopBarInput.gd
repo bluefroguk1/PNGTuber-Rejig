@@ -72,7 +72,7 @@ func _ready() -> void:
 	_update_window_button()
 	_check_auto_saves()
 	await get_tree().physics_frame
-	_on_mode_id_pressed(Settings.theme_settings.mode)
+	_on_mode_id_pressed(1 if CommandLine.options.preview else Settings.theme_settings.mode)
 
 
 func _check_dev_mode(enabled: bool = false) -> void:
