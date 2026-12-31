@@ -6,11 +6,14 @@ func _ready() -> void:
 	WebsocketHandler.port_state.connect(disable_spinbox)
 	await get_tree().current_scene.ready
 	await get_tree().create_timer(0.1).timeout
-	Global.dev_mode.connect(check_dev_mode)
 	check_websocket()
-
-func check_dev_mode(check : bool = false):
-	%OSF.visible = check
+	# The built-in tracker is a Windows program; elsewhere only the UDP listener applies.
+	%OSF.visible = true
+	if OS.has_feature("windows"):
+		var controls := preload("res://Scripts/UI/StreamUI/openseeface_controls.gd").new()
+		# The tracker starts the UDP listener itself, so keep those buttons in step.
+		controls.listening_changed.connect(disable_udp_spinbox)
+		%OSF.add_child(controls)
 
 func disable_spinbox(toggle : bool):
 	%PortValue.editable = !toggle
