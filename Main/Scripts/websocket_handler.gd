@@ -35,6 +35,7 @@ class PendingPeer:
 var tcp_server := TCPServer.new()
 var gate := preload("res://Main/Scripts/websocket_gate.gd").new()
 var subscribers: Array[int] = []
+var twitch := preload("res://Scripts/Twitch/twitch.gd").new()
 var last_status := ""
 var status_wait := 0.0
 var pending_peers: Array[PendingPeer] = []
@@ -92,7 +93,9 @@ func send(peer_id: int, message: String) -> int:
 				peers[id].put_packet(message)
 		return OK
 
-	assert(peers.has(peer_id))
+	# Commands raised inside the app (Twitch rules) have no peer to answer.
+	if not peers.has(peer_id):
+		return ERR_DOES_NOT_EXIST
 	var socket: WebSocketPeer = peers[peer_id]
 	if type == TYPE_STRING:
 		return socket.send_text(message)
@@ -208,6 +211,8 @@ func _process(delta: float) -> void:
 func _ready() -> void:
 	message_received.connect(_on_message)
 	add_child(gate)
+	# Settings load after the autoloads are up, and Twitch reads them.
+	get_tree().create_timer(1.0).timeout.connect(func(): add_child(twitch))
 
 ## What a controller needs to light its buttons.
 func get_status() -> Dictionary:

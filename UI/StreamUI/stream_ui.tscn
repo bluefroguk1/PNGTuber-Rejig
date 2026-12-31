@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://daboy6vehn665" path="res://UI/StreamUI/stream_right_panel.tscn" id="2_48ug2"]
 [ext_resource type="PackedScene" uid="uid://cfuiw0rtt54fn" path="res://UI/StreamUI/web_socket_config.tscn" id="3_r57gs"]
 [ext_resource type="PackedScene" path="res://UI/StreamUI/face_tracking.tscn" id="3_face"]
+[ext_resource type="Script" path="res://Scripts/UI/StreamUI/twitch_tab.gd" id="3_twitch"]
 [ext_resource type="PackedScene" uid="uid://bk2xbsvlmq0or" path="res://UI/StateButton/state_panel.tscn" id="4_gkrmm"]
 
 [node name="UI" type="VBoxContainer"]
@@ -66,6 +67,7 @@ layout_mode = 2
 current_tab = 0
 tab_0/title = "TR_TAB_WEBSOCKET"
 tab_1/title = "TR_TAB_FACE_TRACKING"
+tab_2/title = "Twitch"
 
 [node name="WebSocketConfig" parent="UISplit/StreamRightPanel/SetupMargin/VSplitContainer/SetupPanel/VBox/Tabs" instance=ExtResource("3_r57gs")]
 layout_mode = 2
@@ -73,6 +75,11 @@ layout_mode = 2
 [node name="FaceTracking" parent="UISplit/StreamRightPanel/SetupMargin/VSplitContainer/SetupPanel/VBox/Tabs" instance=ExtResource("3_face")]
 visible = false
 layout_mode = 2
+
+[node name="Twitch" type="VBoxContainer" parent="UISplit/StreamRightPanel/SetupMargin/VSplitContainer/SetupPanel/VBox/Tabs"]
+visible = false
+layout_mode = 2
+script = ExtResource("3_twitch")
 
 [node name="StatePanel" parent="UISplit/StreamRightPanel/SetupMargin/VSplitContainer" instance=ExtResource("4_gkrmm")]
 layout_mode = 2

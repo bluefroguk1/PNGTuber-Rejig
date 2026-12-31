@@ -61,3 +61,15 @@ Please, if you would like a direct contact with me. Join the official discord!
 * Mushie for the Documentation
 
 <br>Note : This used to be a forked of PNGTuber+, credits to Kaiakairos. make sure to support them :D</br>
+
+## Twitch triggers
+
+The Twitch tab makes channel point rewards, bits, subscriptions, follows and raids
+change state, show or hide layers, or throw items. Register a free app at
+https://dev.twitch.tv/console/apps/create (client type: Public), paste its Client ID
+into the tab and press Connect. Channel points and bits need an Affiliate or Partner channel.
+The sign-in is stored unencrypted in `twitch.dat` in the app's user folder; Sign out deletes it.
+
+## Stream Deck
+
+See [streamdeck/README.md](streamdeck/README.md).
