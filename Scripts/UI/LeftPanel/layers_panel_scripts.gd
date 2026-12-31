@@ -116,6 +116,8 @@ func _on_duplicate_button_pressed():
 	Global.get_sprite_states(Global.current_state)
 	Global.reparent_layers.emit(sprites)
 	Global.reparent_objects.emit(sprites)
+	# Saved positions are relative to the parent, so apply them again now the copies are under theirs.
+	Global.get_sprite_states(Global.current_state)
 
 func duplicate_single(sprite, id_map):
 	var obj = instantiate_by_type(sprite.sprite_type)
@@ -250,9 +252,6 @@ func finalize_duplicate(src, obj, id_map):
 	copy_shortcuts(src, obj)
 	id_map[src.sprite_id] = obj.sprite_id
 	obj.parent_id = src.parent_id
-	# The copy still sits under the sprite container, so place it in global space;
-	# moving it under its parent afterwards keeps that.
-	obj.global_position = src.global_position
 
 func _has_held_ancestor(sprite) -> bool:
 	if sprite.treeitem == null:
