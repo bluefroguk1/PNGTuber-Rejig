@@ -78,4 +78,4 @@ func _input(event):
 func _on_file_dialog_file_selected(path: String) -> void:
 	match current_state:
 		State.LoadFile:
-			SaveAndLoad.load_file(path)
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind(path))

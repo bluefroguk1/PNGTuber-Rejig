@@ -445,7 +445,9 @@ func load_model_by_path(model_path: String) -> bool:
 	if not model_path.ends_with(".pngRemix"):
 		return false
 	
-	# Use SaveAndLoad directly to load the model
+	# Nobody may be at the screen to answer, so never throw unsaved work away.
+	if SaveAndLoad.is_dirty():
+		return false
 	return SaveAndLoad.load_file(model_path)
 
 func move_sprite_by_identifier(identifier: String, target_position: Vector2, duration: float, reset: bool = false, reset_delay: float = 0.0) -> bool:

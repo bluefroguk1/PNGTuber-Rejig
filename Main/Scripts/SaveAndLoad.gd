@@ -16,6 +16,75 @@ var _trim_shifts: Dictionary = {}
 @onready var dire: String = Settings.path_helper(Settings.get_writable_base_dir(), "/ExportedAssets")
 @onready var backs_dir: String = Settings.path_helper(Settings.get_writable_base_dir(), "/Backups")
 
+# --- unsaved changes -------------------------------------------------------
+# A hash of what the model holds, taken at each save and load. Only saved data is
+# read, never node transforms, which movement rewrites every frame.
+# The idea is from GermanyShapy's fork.
+
+# Saved with the model, but they are view and session settings, not edits.
+const NOT_EDITS := ["zoom", "pan", "checkinput", "auto_save", "auto_save_timer", "trimmed"]
+
+var _clean_fingerprint: int = 0
+var _unsaved_dialog: ConfirmationDialog
+
+func fingerprint() -> int:
+	var parts := []
+	for s in get_tree().get_nodes_in_group("Sprites"):
+		if s.is_queued_for_deletion():
+			continue
+		var key: String = s.saved_event.as_text() if s.saved_event != null else ""
+		parts.append([s.sprite_id, s.parent_id, s.sprite_name, s.is_asset, s.used_image_id, key, hash(s.states)])
+	for b in get_tree().get_nodes_in_group("StateButtons"):
+		if not b.is_queued_for_deletion():
+			parts.append([b.state_name, b.saved_event.as_text() if b.saved_event != null else ""])
+	var settings: Dictionary = Global.settings_dict.duplicate()
+	for k in NOT_EDITS:
+		settings.erase(k)
+	return hash([parts, hash(settings)])
+
+func mark_clean() -> void:
+	_clean_fingerprint = fingerprint()
+
+func is_dirty() -> bool:
+	if Global.save_path == "" and get_tree().get_nodes_in_group("Sprites").is_empty():
+		return false
+	return fingerprint() != _clean_fingerprint
+
+## Runs the action, first asking what to do with unsaved changes if there are any.
+func unless_unsaved(action: Callable) -> void:
+	if not is_dirty():
+		action.call()
+		return
+	if is_instance_valid(_unsaved_dialog):
+		_unsaved_dialog.grab_focus()
+		return
+	var dialog := ConfirmationDialog.new()
+	_unsaved_dialog = dialog
+	dialog.theme = Settings.current_theme
+	dialog.title = "TR_UNSAVED_TITLE"
+	dialog.dialog_text = "TR_UNSAVED_TEXT"
+	dialog.ok_button_text = "TR_UNSAVED_SAVE"
+	dialog.add_button("TR_UNSAVED_DISCARD", true, "discard")
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		if Global.save_path == "" or Global.save_path.begins_with("res://"):
+			# No file yet: choose one now, and repeat what you were doing afterwards.
+			Global.main.save_as_file()
+		elif save_file(Global.save_path):
+			action.call())
+	dialog.custom_action.connect(func(_name):
+		dialog.queue_free()
+		action.call())
+	dialog.canceled.connect(dialog.queue_free)
+	get_tree().root.add_child(dialog)
+	dialog.popup_centered(Vector2i(440, 140))
+
+func _mark_clean_after_load() -> void:
+	# Re-parenting still lands on children over the next frames.
+	for i in 3:
+		await get_tree().process_frame
+	mark_clean()
+
 func save_file(path : String) -> bool:
 	return save_model(path)
 
@@ -228,6 +297,7 @@ func save_model(path: String) -> bool:
 
 	Global.project_updates.emit("Project Saved!")
 	save_dict.clear()
+	mark_clean()
 	return true
 
 # Returns an empty dictionary when the file is missing, damaged or not a Remix project.
@@ -253,6 +323,7 @@ func load_file(path: String, autoload : bool = false) -> bool:
 		Settings.theme_settings.path = path
 		Settings.save()
 	load_model(path, load_dict)
+	_mark_clean_after_load()
 
 	Global.camera_pos.global_position = Global.settings_dict.pan
 	Global.camera.zoom = Global.settings_dict.zoom

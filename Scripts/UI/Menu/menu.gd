@@ -33,7 +33,15 @@ func auto_load_model():
 			warning.popup_centered(Vector2i(540, 180))
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and Settings.save_before_closing():
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# Save on Exit keeps the work without asking.
+		if Settings.theme_settings.save_on_exit:
+			_quit()
+		else:
+			SaveAndLoad.unless_unsaved(_quit)
+
+func _quit() -> void:
+	if Settings.save_before_closing():
 		GlobInput.global_input.stop_hook()
 		get_tree().quit()
 		OS.kill(OS.get_process_id())

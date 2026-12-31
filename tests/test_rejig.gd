@@ -18,6 +18,7 @@ func _ready() -> void:
 	await test_remote_control()
 	test_face_tracking_tab()
 	test_old_settings_are_kept()
+	await test_unsaved_changes()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
 	get_tree().quit(1 if failures else 0)
 
@@ -138,3 +139,34 @@ func test_old_settings_are_kept() -> void:
 		DirAccess.remove_absolute(dir.path_join("Preferences.pRDat"))
 		DirAccess.remove_absolute(dir)
 	DirAccess.remove_absolute(root)
+
+
+func test_unsaved_changes() -> void:
+	var demo := "res://DemoModels/PickleModel.pngRemix"
+	SaveAndLoad.load_file(demo)
+	await get_tree().create_timer(2.5).timeout
+	check(not SaveAndLoad.is_dirty(), "a model just opened has nothing to save")
+	for id in [1, 0]:
+		Global.current_state = id
+		Global.load_sprite_states(id)
+		await get_tree().create_timer(0.3).timeout
+	check(not SaveAndLoad.is_dirty(), "looking at another state is not a change")
+	Global.settings_dict.zoom = Vector2(2, 2)
+	check(not SaveAndLoad.is_dirty(), "nor is zooming")
+	var sprite = get_tree().get_nodes_in_group("Sprites")[0]
+	sprite.sprite_data.z_index = 7
+	sprite.save_state(0)
+	check(SaveAndLoad.is_dirty(), "editing a layer is")
+	var path := OS.get_user_data_dir().path_join("unsaved_test.pngRemix")
+	SaveAndLoad.save_file(path)
+	check(not SaveAndLoad.is_dirty(), "saving clears it")
+	var ran := [false]
+	SaveAndLoad.unless_unsaved(func(): ran[0] = true)
+	check(ran[0], "with nothing to save, the action just runs")
+	sprite.sprite_data.z_index = 9
+	sprite.save_state(0)
+	ran[0] = false
+	SaveAndLoad.unless_unsaved(func(): ran[0] = true)
+	check(not ran[0], "with changes, it waits for an answer")
+	check(not WebsocketHandler.load_model_by_path(path), "the remote control will not throw changes away")
+	DirAccess.remove_absolute(path)

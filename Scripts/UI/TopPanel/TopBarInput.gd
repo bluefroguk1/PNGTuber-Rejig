@@ -160,9 +160,9 @@ func _on_files_id_pressed(id: int) -> void:
 	var main: Node = Global.main
 	match id:
 		0:
-			main.new_file()
+			SaveAndLoad.unless_unsaved(main.new_file)
 		1:
-			main.load_file()
+			SaveAndLoad.unless_unsaved(main.load_file)
 		2:
 			if Global.save_path != "":
 				SaveAndLoad.save_file(Global.save_path)
@@ -203,15 +203,15 @@ func _on_file_import_id_pressed(id: int) -> void:
 func _on_demos_id_pressed(id: int) -> void:
 	match id:
 		0:
-			SaveAndLoad.load_file("res://DemoModels/PickleModel.pngRemix")
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModel.pngRemix"))
 		1:
-			SaveAndLoad.load_file("res://DemoModels/PickleModelWithNormalMap.pngRemix")
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelWithNormalMap.pngRemix"))
 		2:
-			SaveAndLoad.load_file("res://DemoModels/PickleModelFollowMouse.pngRemix")
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelFollowMouse.pngRemix"))
 		3:
-			SaveAndLoad.load_file("res://DemoModels/PicklesModelJoypad.pngRemix")
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PicklesModelJoypad.pngRemix"))
 		4:
-			SaveAndLoad.load_file("res://DemoModels/PickleModelAssets.pngRemix")
+			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelAssets.pngRemix"))
 
 
 func _on_mode_changed(new_mode: int) -> void:
