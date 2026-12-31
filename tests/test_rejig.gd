@@ -19,6 +19,7 @@ func _ready() -> void:
 	test_face_tracking_tab()
 	test_tracker_packet()
 	test_startup_options()
+	test_update_message()
 	test_old_settings_are_kept()
 	await test_unsaved_changes()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
@@ -31,6 +32,16 @@ func check(condition: bool, description: String, detail: Variant = "") -> void:
 	else:
 		failures += 1
 		printerr("  FAIL ", description, " ", detail)
+
+
+func test_update_message() -> void:
+	var update := preload("res://Scripts/UI/TopPanel/update_check.gd")
+	var sha := "c4c8b7db11223344"
+	check(update.message("v1.4-12-gc4c8b7d\n", sha) == "You have the latest build.", "same commit is up to date")
+	check(update.message("c4c8b7d", sha) == "You have the latest build.", "a bare hash works too")
+	check(update.message("v1.4-11-g18ef7a7", sha) == "A different build is available.", "another commit is offered")
+	check(update.message("", sha).begins_with("This copy has no version"), "no version file is said so")
+	check(update.message("c4c8b7d", "") == "Could not check for updates.", "no answer is said so")
 
 
 func test_gate_filter() -> void:

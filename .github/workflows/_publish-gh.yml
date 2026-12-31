@@ -109,6 +109,33 @@ jobs:
             build/windows/PNGTuber-Rejig-win32-x86_64.zip
             PNGTuber-Rejig.streamDeckPlugin
 
+  publish-windows-installer:
+    needs: [publish-gh]
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download windows files
+        uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: 'build/windows/'
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSource=$env:GITHUB_WORKSPACE\build\windows" "/O$env:GITHUB_WORKSPACE\build" installer\windows.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Release to ${{ inputs.tag }} tag
+        uses: softprops/action-gh-release@v2
+        with:
+          name: '${{ inputs.name }}'
+          tag_name: ${{ inputs.tag }}
+          files: 'build/PNGTuber-Rejig-setup.exe'
+
   publish-mac-zip:
     needs: [publish-gh]
     runs-on: ubuntu-latest

@@ -37,8 +37,15 @@ Compared with the Remix code it was forked from, Rejig has these changes.
 * Fixes for duplicating layers, undo and redo, hotkeys, cycles and PSD import.
 
 **Other**
+* Rejig has a Windows installer and a check for updates.
 * Rejig installs and keeps its settings separately from Remix.
 * The Remix logo and demo models have been removed.
+
+## Install and update
+
+On Windows, run `PNGTuber-Rejig-setup.exe` from the [nightly release](https://github.com/bluefroguk1/PNGTuber-Rejig/releases/tag/nightly), or unzip the zip anywhere. The installer is not signed, so Windows SmartScreen may warn you.
+
+About > Check for Updates tells you when a different build is out. Run the new installer over the old one; your settings stay.
 
 ## Twitch triggers
 

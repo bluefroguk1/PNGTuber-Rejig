@@ -200,11 +200,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 14
 text = "TR_ABOUT"
-item_count = 2
+item_count = 3
 popup/item_0/text = "TR_ABOUT"
 popup/item_0/id = 1
 popup/item_1/text = "TR_MINI_TUTORIAL"
 popup/item_1/id = 2
+popup/item_2/text = "Check for Updates"
+popup/item_2/id = 3
 
 [node name="PreviewModeCheck" type="CheckBox" parent="TopBar/HBox" unique_id=628060667]
 unique_name_in_owner = true

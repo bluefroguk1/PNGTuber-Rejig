@@ -12,6 +12,7 @@ extends Node
 @onready var hide_ui_button: CheckBox = %HideUIButton
 @onready var credit_popup: PopupPanel = %CreditPopUp
 @onready var model_optimizer: Window = %ModelOptimizer
+var update_check: Node = preload("res://Scripts/UI/TopPanel/update_check.gd").new()
 
 const FILE_IMPORT_ITEMS := [
 	"TR_ADD_IMAGE",
@@ -50,6 +51,7 @@ func _ready() -> void:
 	bg_button.get_popup().id_pressed.connect(_on_bg_id_pressed)
 	grid_button.get_popup().id_pressed.connect(_on_grid_id_pressed)
 	_setup_grid()
+	add_child(update_check)
 	about_button.get_popup().id_pressed.connect(_on_about_id_pressed)
 	window_button.get_popup().id_pressed.connect(_on_window_id_pressed)
 
@@ -246,6 +248,8 @@ func _on_about_id_pressed(id: int) -> void:
 			credit_popup.popup()
 		2:
 			get_parent().add_child(tutorial_scene.instantiate())
+		3:
+			update_check.check()
 
 
 func _setup_grid() -> void:
