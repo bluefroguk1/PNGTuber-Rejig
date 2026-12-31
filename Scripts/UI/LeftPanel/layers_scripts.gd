@@ -112,12 +112,19 @@ func update_layers_count():
 	root.set_text(0, text)
 
 func correct_rearrange(sprites : Array = get_tree().get_nodes_in_group("Sprites")):
+	# The parent may not be in the list passed in (a copy's parent is not a copy),
+	# so look it up in the whole model.
+	var by_id := {}
+	for sprite in get_tree().get_nodes_in_group("Sprites"):
+		by_id[sprite.sprite_id] = sprite
 	for i in sprites:
-		for l in sprites:
-			if i.parent_id == l.sprite_id:
-				var parent = i.treeitem.get_parent()
-				parent.remove_child(i.treeitem)
-				l.treeitem.add_child(i.treeitem)
+		var parent = by_id.get(i.parent_id)
+		if parent == null or parent == i or parent.treeitem == null or i.treeitem == null:
+			continue
+		var current : TreeItem = i.treeitem.get_parent()
+		if current != parent.treeitem:
+			current.remove_child(i.treeitem)
+			parent.treeitem.add_child(i.treeitem)
 	correct_recolor()
 
 func update_visib_buttons():
