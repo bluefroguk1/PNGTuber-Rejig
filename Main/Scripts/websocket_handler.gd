@@ -36,6 +36,7 @@ var tcp_server := TCPServer.new()
 var gate := preload("res://Main/Scripts/websocket_gate.gd").new()
 var subscribers: Array[int] = []
 var twitch := preload("res://Scripts/Twitch/twitch.gd").new()
+var spout := preload("res://Scripts/Spout/spout_output.gd").new()
 var last_status := ""
 var status_wait := 0.0
 var pending_peers: Array[PendingPeer] = []
@@ -212,7 +213,9 @@ func _ready() -> void:
 	message_received.connect(_on_message)
 	add_child(gate)
 	# Settings load after the autoloads are up, and Twitch reads them.
-	get_tree().create_timer(1.0).timeout.connect(func(): add_child(twitch))
+	get_tree().create_timer(1.0).timeout.connect(func():
+		add_child(twitch)
+		add_child(spout))
 
 ## What a controller needs to light its buttons.
 func get_status() -> Dictionary:

@@ -73,3 +73,10 @@ The sign-in is stored unencrypted in `twitch.dat` in the app's user folder; Sign
 ## Stream Deck
 
 See [streamdeck/README.md](streamdeck/README.md).
+
+## Spout2 output to OBS (Windows)
+
+Tick "Send to OBS with Spout2" on the WebSocket tab. In OBS, install the
+[Spout2 plugin](https://github.com/Off-World-Live/obs-spout2-plugin), add a "Spout2 Capture" source,
+pick "PNGTuber Rejig" and set Composite mode to "Premultiplied Alpha".
+The library is [godot-spout](https://github.com/buresu/godot-spout) 2.0.1 (MIT, x86_64 files only).

@@ -60,6 +60,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	osf_eye2 =  0.5,
 	udp_port = 11573,
 	websocket_allow_web = false,
+	spout_output = false,
 	twitch_client_id = "",
 	twitch_auto_connect = false,
 	twitch_rules = [],

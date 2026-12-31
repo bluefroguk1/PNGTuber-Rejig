@@ -12,6 +12,15 @@ func _ready() -> void:
 		Settings.theme_settings.websocket_allow_web = on
 		Settings.save())
 	add_child(allow_web)
+	if WebsocketHandler.spout.available():
+		var spout := CheckBox.new()
+		spout.text = "TR_SPOUT_OUTPUT"
+		spout.button_pressed = Settings.theme_settings.spout_output
+		spout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		spout.toggled.connect(func(on):
+			Settings.theme_settings.spout_output = on
+			Settings.save())
+		add_child(spout)
 	await get_tree().current_scene.ready
 	await get_tree().create_timer(0.1).timeout
 	check_websocket()
