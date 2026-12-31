@@ -6,7 +6,6 @@ extends Node
 @onready var grid_button: MenuButton = %GridButton
 @onready var about_button: MenuButton = %AboutButton
 @onready var window_button: MenuButton = %WindowButton
-@onready var demos_popup: PopupMenu = %Demos
 @onready var background_popup: PopupPanel = %Background
 @onready var bg_color_picker: ColorPicker = %BGColorPicker
 @onready var preview_mode_check: CheckBox = %PreviewModeCheck
@@ -40,7 +39,6 @@ var file_import_submenu: PopupMenu = PopupMenu.new()
 var grid_size_dialog: AcceptDialog = null
 var grid_size_spinbox: SpinBox = null
 
-@onready var file_submenu_item_demos: PopupMenu = %Demos
 
 
 func _ready() -> void:
@@ -64,10 +62,6 @@ func _ready() -> void:
 		file_import_submenu.add_item(tr_name)
 	files_button.get_popup().set_item_submenu_node(4, file_import_submenu)
 	file_import_submenu.id_pressed.connect(_on_file_import_id_pressed)
-
-	file_submenu_item_demos.get_parent().remove_child(file_submenu_item_demos)
-	files_button.get_popup().set_item_submenu_node(5, file_submenu_item_demos)
-	file_submenu_item_demos.id_pressed.connect(_on_demos_id_pressed)
 
 	_update_window_button()
 	_check_auto_saves()
@@ -198,20 +192,6 @@ func _on_file_import_id_pressed(id: int) -> void:
 			main.load_append_sprites()
 		2:
 			main.import_psd()
-
-
-func _on_demos_id_pressed(id: int) -> void:
-	match id:
-		0:
-			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModel.pngRemix"))
-		1:
-			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelWithNormalMap.pngRemix"))
-		2:
-			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelFollowMouse.pngRemix"))
-		3:
-			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PicklesModelJoypad.pngRemix"))
-		4:
-			SaveAndLoad.unless_unsaved(SaveAndLoad.load_file.bind("res://DemoModels/PickleModelAssets.pngRemix"))
 
 
 func _on_mode_changed(new_mode: int) -> void:

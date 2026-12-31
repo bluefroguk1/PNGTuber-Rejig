@@ -187,7 +187,7 @@ func test_old_settings_are_kept() -> void:
 
 
 func test_unsaved_changes() -> void:
-	var demo := "res://DemoModels/PickleModel.pngRemix"
+	var demo := "res://tests/fixtures/model.pngRemix"
 	SaveAndLoad.load_file(demo)
 	await get_tree().create_timer(2.5).timeout
 	check(not SaveAndLoad.is_dirty(), "a model just opened has nothing to save")

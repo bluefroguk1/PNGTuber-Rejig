@@ -2,31 +2,10 @@
 
 [ext_resource type="Script" uid="uid://buog53mcsao0g" path="res://Scripts/UI/TopPanel/top_ui.gd" id="2_fpnkx"]
 [ext_resource type="Script" uid="uid://bafvsv0wf438w" path="res://Scripts/Misc/OnlineLinks.gd" id="3_tep3f"]
-[ext_resource type="Texture2D" uid="uid://pyv85jhcl2dg" path="res://DemoModels/Icons/demo_icons.png" id="4_2ocar"]
 [ext_resource type="Script" uid="uid://qy3riyrj7tll" path="res://Scripts/UI/TopPanel/TopBarInput.gd" id="4_r6evh"]
 [ext_resource type="Texture2D" uid="uid://bq4tg8ia2crwh" path="res://UI/Assets/LinksButtonImages/GithubLogo.png" id="6_0f73e"]
 [ext_resource type="PackedScene" uid="uid://dafcfpors4fb6" path="res://UI/EditorUI/TopUI/Components/model_optimizer.tscn" id="6_mle18"]
 [ext_resource type="Texture2D" uid="uid://kmyr2ks7oil4" path="res://UI/Assets/LinksButtonImages/RedditLogo.png" id="8_3p41m"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_o10to"]
-atlas = ExtResource("4_2ocar")
-region = Rect2(0, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ohfih"]
-atlas = ExtResource("4_2ocar")
-region = Rect2(192, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_61rod"]
-atlas = ExtResource("4_2ocar")
-region = Rect2(96, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ybjpm"]
-atlas = ExtResource("4_2ocar")
-region = Rect2(144, 0, 48, 48)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_mle18"]
-atlas = ExtResource("4_2ocar")
-region = Rect2(48, 0, 48, 48)
 
 [node name="TopUI" type="Control" unique_id=878130328]
 custom_minimum_size = Vector2(0, 35)
@@ -68,7 +47,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 14
 text = "TR_FILES"
-item_count = 11
+item_count = 10
 popup/item_0/text = "TR_NEW"
 popup/item_0/id = 0
 popup/item_1/text = "TR_OPEN"
@@ -79,40 +58,17 @@ popup/item_3/text = "TR_SAVE_AS"
 popup/item_3/id = 3
 popup/item_4/text = "TR_IMPORT"
 popup/item_4/id = 14
-popup/item_5/text = "TR_DEMO_MODEL"
-popup/item_5/id = 4
-popup/item_6/text = "TR_LIP_SYNC_CONFIG"
-popup/item_6/id = 5
-popup/item_7/text = "TR_SAVE_RELOAD"
-popup/item_7/id = 6
-popup/item_8/text = "TR_EXPORT_MODEL_PARTS"
-popup/item_8/id = 7
-popup/item_9/text = "TR_STREAMER_SESSION"
-popup/item_9/id = 11
-popup/item_9/disabled = true
-popup/item_10/text = "TR_MODEL_OPTIMIZER_TITLE"
-popup/item_10/id = 13
-
-[node name="Demos" type="PopupMenu" parent="TopBar/HBox/FilesButton" unique_id=445111357]
-unique_name_in_owner = true
-oversampling_override = 1.0
-size = Vector2i(283, 268)
-item_count = 5
-item_0/text = "TR_BASIC_DEMO"
-item_0/icon = SubResource("AtlasTexture_o10to")
-item_0/id = 0
-item_1/text = "TR_NORMAL_MAP_DEMO"
-item_1/icon = SubResource("AtlasTexture_ohfih")
-item_1/id = 1
-item_2/text = "TR_FOLLOW_MOUSE_DEMO"
-item_2/icon = SubResource("AtlasTexture_61rod")
-item_2/id = 2
-item_3/text = "TR_FOLLOW_JOYPAD_DEMO"
-item_3/icon = SubResource("AtlasTexture_ybjpm")
-item_3/id = 3
-item_4/text = "TR_ASSET_MODEL_DEMO"
-item_4/icon = SubResource("AtlasTexture_mle18")
-item_4/id = 4
+popup/item_5/text = "TR_LIP_SYNC_CONFIG"
+popup/item_5/id = 5
+popup/item_6/text = "TR_SAVE_RELOAD"
+popup/item_6/id = 6
+popup/item_7/text = "TR_EXPORT_MODEL_PARTS"
+popup/item_7/id = 7
+popup/item_8/text = "TR_STREAMER_SESSION"
+popup/item_8/id = 11
+popup/item_8/disabled = true
+popup/item_9/text = "TR_MODEL_OPTIMIZER_TITLE"
+popup/item_9/id = 13
 
 [node name="EditButton" type="MenuButton" parent="TopBar/HBox" unique_id=1471822601]
 unique_name_in_owner = true
@@ -161,8 +117,8 @@ popup/item_4/text = "TR_TRANSPARENT"
 popup/item_4/id = 4
 popup/item_5/text = "TR_GRAY"
 popup/item_5/id = 5
-popup/item_6/text = "TR_CUSTOM"
-popup/item_6/id = 6
+popup/item_5/text = "TR_CUSTOM"
+popup/item_5/id = 6
 
 [node name="GridButton" type="MenuButton" parent="TopBar/HBox" unique_id=985431217]
 unique_name_in_owner = true
@@ -225,18 +181,18 @@ popup/item_4/text = "TR_WINDOW_DEFAULT"
 popup/item_4/id = 8
 popup/item_5/text = "TR_ADD_WINDOW"
 popup/item_5/id = 4
-popup/item_6/text = "TR_MINI_VIEW"
+popup/item_5/text = "TR_MINI_VIEW"
+popup/item_5/checkable = 1
+popup/item_5/checked = true
+popup/item_5/id = 5
+popup/item_6/text = "TR_SPRITE_VIEW"
 popup/item_6/checkable = 1
 popup/item_6/checked = true
-popup/item_6/id = 5
-popup/item_7/text = "TR_SPRITE_VIEW"
+popup/item_6/id = 6
+popup/item_7/text = "TR_BOTTOM_BAR"
 popup/item_7/checkable = 1
 popup/item_7/checked = true
-popup/item_7/id = 6
-popup/item_8/text = "TR_BOTTOM_BAR"
-popup/item_8/checkable = 1
-popup/item_8/checked = true
-popup/item_8/id = 7
+popup/item_7/id = 7
 
 [node name="AboutButton" type="MenuButton" parent="TopBar/HBox" unique_id=1689104778]
 unique_name_in_owner = true

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cxoqsb4m4pe26" path="res://Scripts/UI/RightPanel/mesh_layer_manager.gd" id="1_8tjsu"]
 [ext_resource type="Script" uid="uid://d00gbdg4nfc6l" path="res://Scripts/UI/RightPanel/mesh_gen_script.gd" id="1_dqb1t"]
-[ext_resource type="Texture2D" uid="uid://c7poyj5s0pd1v" path="res://PicklesIdle.png" id="2_dmk11"]
+[ext_resource type="Texture2D" path="res://Misc/TestAssets/Placeholder.png" id="2_dmk11"]
 [ext_resource type="PackedScene" uid="uid://b4c4pf3i2y2be" path="res://UI/EditorUI/RightUI/Components/MiniComponents/mesh_deform_grid.tscn" id="3_dmk11"]
 
 [node name="Mesh" type="ScrollContainer" unique_id=1021892942]

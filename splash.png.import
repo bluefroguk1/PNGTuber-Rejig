@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b47tyadcuh8nm"
-path="res://.godot/imported/PicklesSurprised.png-70eecfbdc0fc286b00f53f57bee74de9.ctex"
+uid="uid://bol1t6hy7q2lo"
+path="res://.godot/imported/splash.png-929ed8a00b89ba36c51789452f874c77.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://PicklesSurprised.png"
-dest_files=["res://.godot/imported/PicklesSurprised.png-70eecfbdc0fc286b00f53f57bee74de9.ctex"]
+source_file="res://splash.png"
+dest_files=["res://.godot/imported/splash.png-929ed8a00b89ba36c51789452f874c77.ctex"]
 
 [params]
 

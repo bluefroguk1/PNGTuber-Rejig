@@ -4,7 +4,7 @@ class_name WebsocketDoc
 
 static var doc : String = '# PNGTuber Rejig WebSocket API Documentation
 
-This document provides comprehensive documentation for all available WebSocket commands in PNGTuber Rejig.
+The WebSocket commands PNGTuber Rejig accepts.
 
 ## Connection Information
 - **Default Port**: 9322
@@ -34,7 +34,7 @@ Switch between different character states (expressions, poses, etc.) by name or 
 
 **Request by Name:**
 ```json
-{"event": "state", "state_name": "Pickles Idle"}
+{"event": "state", "state_name": "Idle"}
 ```
 
 **Request by ID:**
@@ -48,7 +48,7 @@ Switch between different character states (expressions, poses, etc.) by name or 
 
 **Success Response:**
 ```json
-{"event": "state", "result": "success", "state_id": 1, "state_name": "Pickles Idle"}
+{"event": "state", "result": "success", "state_id": 1, "state_name": "Idle"}
 ```
 
 **Error Response:**
@@ -58,12 +58,12 @@ Switch between different character states (expressions, poses, etc.) by name or 
 
 **Example Usage:**
 ```javascript
-// Switch by name (recommended - more user-friendly)
-websocket.send("{"event": "state", "state_name": "Pickles Idle"}");
-websocket.send("{"event": "state", "state_name": "Pickles Smug"}");
-websocket.send("{"event": "state", "state_name": "Pickles Distracted"}");
+// Switch by name
+websocket.send("{"event": "state", "state_name": "Idle"}");
+websocket.send("{"event": "state", "state_name": "Smug"}");
+websocket.send("{"event": "state", "state_name": "Distracted"}");
 
-// Switch by ID (still supported)
+// Switch by ID
 websocket.send("{"event": "state", "state_id": 1}");
 websocket.send("{"event": "state", "state_id": 2}");
 websocket.send("{"event": "state", "state_id": 3}");
@@ -356,10 +356,10 @@ OR
 
 ---
 
-## Phase 1: Movement & Animation Commands
+## Movement and Animation Commands
 
 ### 7.5. Move Sprite
-Move a sprite to a specific position with smooth animation. Optionally auto-reset to original position.
+Move a sprite to a position over `duration` seconds.
 
 **Request:**
 ```json
@@ -390,12 +390,12 @@ Move a sprite to a specific position with smooth animation. Optionally auto-rese
 {"event": "move_sprite", "result": "failed", "identifier": "EyeL", "error": "sprite not found"}
 ```
 
-**Note:** With `reset: true`, the sprite will move to the target position, wait for `reset_delay` seconds, then smoothly return to its original position.
+**Note:** With `reset: true`, the sprite will move to the target position, wait for `reset_delay` seconds, then return to where it started.
 
 ---
 
 ### 7.6. Animate Sprite
-Animate sprite scale and rotation with smooth transitions. Optionally auto-reset to original state.
+Change a sprite"s scale and rotation over `duration` seconds.
 
 **Request:**
 ```json
@@ -428,7 +428,7 @@ Animate sprite scale and rotation with smooth transitions. Optionally auto-reset
 {"event": "animate_sprite", "result": "failed", "identifier": "Head", "error": "sprite not found"}
 ```
 
-**Note:** With `reset: true`, the sprite will animate to the target scale/rotation, wait for `reset_delay` seconds, then smoothly return to its original state.
+**Note:** With `reset: true`, the sprite will animate to the target scale/rotation, wait for `reset_delay` seconds, then return to how it started.
 
 ---
 
@@ -500,9 +500,9 @@ Get a list of all available states with their names, IDs, and current status.
   "event": "list_states",
   "result": "success",
   "states": [
-	{"name": "Pickles Idle", "id": 1, "is_current": true},
-	{"name": "Pickles Smug", "id": 2, "is_current": false},
-	{"name": "Pickles Distracted", "id": 3, "is_current": false}
+	{"name": "Idle", "id": 1, "is_current": true},
+	{"name": "Smug", "id": 2, "is_current": false},
+	{"name": "Distracted", "id": 3, "is_current": false}
   ]
 }
 ```
@@ -510,7 +510,7 @@ Get a list of all available states with their names, IDs, and current status.
 ---
 
 ### 9. Load Model
-Load a different PNGTuber model file for performance optimization or model switching.
+Open a different model file.
 
 **Request:**
 ```json
@@ -544,119 +544,28 @@ Load a different PNGTuber model file for performance optimization or model switc
 
 ## Usage Examples
 
-### JavaScript WebSocket Client
+### JavaScript
 ```javascript
-// Connect to the WebSocket server
 const websocket = new WebSocket("ws://localhost:9322");
 
 websocket.onopen = function() {
-	console.log("Connected to PNGTuber Rejig");
-	
-	// Test connection
-	websocket.send("{"event": "ping"}");
+	websocket.send(JSON.stringify({event: "state", state_name: "Smug"}));
 };
 
 websocket.onmessage = function(event) {
-	const response = JSON.parse(event.data);
-	console.log("Received:", response);
+	console.log(JSON.parse(event.data));
 };
-
-// Switch to happy state by name (recommended)
-websocket.send("{"event": "state", "state_name": "Pickles Smug"}");
-
-// Switch to state by ID (still works)
-websocket.send("{"event": "state", "state_id": 2}");
-
-// Hide hat
-websocket.send("{"event": "hide_sprite", "sprite_name": "Hat"}");
-
-// Show glasses
-websocket.send("{"event": "show_sprite", "sprite_name": "Glasses"}");
-
-// Toggle background visibility
-websocket.send("{"event": "toggle_sprite", "sprite_name": "Background"}");
-
-// Hide entire head group (including all children like ears, eyes, mouth)
-websocket.send("{"event": "hide_group", "group_name": "WholeHead2"}");
-
-// Show entire head group 
-websocket.send("{"event": "show_group", "group_name": "WholeHead2"}");
-
-// Toggle entire head group
-websocket.send("{"event": "toggle_group", "group_name": "WholeHead2"}");
-
-// Get list of all sprites (including group information)
-websocket.send("{"event": "list_sprites"}");
-
-// Get list of groups only
-websocket.send("{"event": "list_groups"}");
-
-// Animation commands (Phase 1)
-websocket.send("{"event": "move_sprite", "sprite_name": "EyeL", "x": 100, "y": 50, "duration": 1.0}");
-websocket.send("{"event": "animate_sprite", "sprite_name": "Head", "scale": 1.2, "rotation": 15, "duration": 0.5}");
-websocket.send("{"event": "shake_sprite", "sprite_name": "WholeHead2", "intensity": 10, "duration": 2.0}");
-websocket.send("{"event": "bounce_sprite", "sprite_name": "Hat", "height": 20, "duration": 0.5}");
-
-// Animation with auto-reset (perfect for temporary reactions)
-websocket.send("{"event": "move_sprite", "sprite_name": "EyeL", "x": 100, "y": 50, "duration": 0.5, "reset": true, "reset_delay": 2.0}");
-websocket.send("{"event": "animate_sprite", "sprite_name": "Head", "scale": 1.3, "rotation": 10, "duration": 0.3, "reset": true, "reset_delay": 1.0}");
-
-// Get list of all states
-websocket.send("{"event": "list_states"}");
-
-// Load a different model
-websocket.send("{"event": "load_model", "file_path": "C:/Models/PerformanceModel.pngRemix"}");
 ```
 
-### Python WebSocket Client
+### Python (websocket-client)
 ```python
-import websocket
 import json
+import websocket
 
-def on_message(ws, message):
-	response = json.loads(message)
-	print(f"Received: {response}")
-
-def on_open(ws):
-	print("Connected to PNGTuber Rejig")
-	# Test connection
-	ws.send("{"event": "ping"}")
-
-# Connect to WebSocket
-ws = websocket.WebSocketApp("ws://localhost:9322",
-						   on_open=on_open,
-						   on_message=on_message)
-
-# Switch states by name (recommended)
-ws.send("{"event": "state", "state_name": "Pickles Idle"}")
-
-# Switch states by ID (still works)
-ws.send("{"event": "state", "state_id": 1}")
-
-# Get available states
-ws.send("{"event": "list_states"}")
-
-# Control sprite visibility
-ws.send("{"event": "hide_sprite", "sprite_name": "Hat"}")
-ws.send("{"event": "toggle_sprite", "id": 12345}")
-
-# Control group visibility (affects all children too)
-ws.send("{"event": "hide_group", "group_name": "WholeHead2"}")
-ws.send("{"event": "show_group", "group_name": "WholeHead2"}")
-ws.send("{"event": "toggle_group", "group_name": "WholeHead2"}")
-
-# Get group information
-ws.send("{"event": "list_groups"}")
-
-# Animation commands (Phase 1)
-ws.send("{"event": "move_sprite", "sprite_name": "EyeL", "x": 100, "y": 50, "duration": 1.0}")
-ws.send("{"event": "animate_sprite", "sprite_name": "Head", "scale": 1.2, "rotation": 15, "duration": 0.5}")
-ws.send("{"event": "shake_sprite", "sprite_name": "WholeHead2", "intensity": 10, "duration": 2.0}")
-ws.send("{"event": "bounce_sprite", "sprite_name": "Hat", "height": 20, "duration": 0.5}")
-
-# Animation with auto-reset (perfect for temporary reactions)
-ws.send("{"event": "move_sprite", "sprite_name": "EyeL", "x": 100, "y": 50, "duration": 0.5, "reset": true, "reset_delay": 2.0}")
-ws.send("{"event": "animate_sprite", "sprite_name": "Head", "scale": 1.3, "rotation": 10, "duration": 0.3, "reset": true, "reset_delay": 1.0}")
+ws = websocket.create_connection("ws://localhost:9322")
+ws.send(json.dumps({"event": "state", "state_name": "Smug"}))
+print(json.loads(ws.recv()))
+ws.close()
 ```
 
 ## Error Handling
@@ -673,27 +582,12 @@ Common error types:
 - **"file not found"**: The specified file doesn"t exist
 - **"invalid file extension"**: Unsupported file format
 
-## Tips for Performance
+## Notes
 
-1. **Model Switching**: Use `load_model` to switch between complex and simple models based on performance needs
-2. **Sprite Management**: Use `list_sprites` to discover available sprites before controlling them
-3. **Group Operations**: 
-   - Use `list_groups` to discover which sprites are group parents
-   - Group operations (hide/show/toggle group) automatically affect all children
-   - Individual sprite commands also work with groups - hiding a group parent hides all children
-   - Use group commands for cleaner, more intentional group operations
-4. **Animation Commands (Phase 1)**:
-   - `move_sprite`: Smooth position transitions perfect for repositioning elements
-   - `animate_sprite`: Scale and rotate sprites for emphasis or expression changes
-   - `shake_sprite`: Add impact effects or attention-grabbing vibrations
-   - `bounce_sprite`: Create playful bouncing effects for reactions
-   - All animations save state automatically when complete
-4. **State Management**: 
-   - Use `list_states` to discover available states and their names
-   - Prefer state names over IDs for better readability: `"Pickles Smug"` vs `2`
-   - States are 1-indexed when using IDs (state 1, state 2, etc.)
-5. **ID vs Name**: Both sprite names and IDs work - use whichever is more convenient
-6. **File Paths**: Use absolute paths for `load_model` to avoid path resolution issues
+- Sprite commands take a name or an ID. State IDs start at 1.
+- Hiding a group hides everything inside it.
+- Animation commands save the state when they finish.
+- `load_model` needs a full path.
 
 ## Troubleshooting
 

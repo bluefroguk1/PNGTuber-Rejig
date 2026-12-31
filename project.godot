@@ -20,10 +20,10 @@ run/max_fps=60
 boot_splash/bg_color=Color(0.1118, 0.135361, 0.218212, 1)
 boot_splash/stretch_mode=0
 boot_splash/use_filter=false
-boot_splash/image="res://SplashImage.png"
-config/icon="res://PicklesSurprised.png"
-config/macos_native_icon="res://PicklesSurprisedre.icns"
-config/windows_native_icon="res://PicklesSurprised.ico"
+boot_splash/image="res://splash.png"
+config/icon="res://icon.png"
+config/macos_native_icon="res://icon.icns"
+config/windows_native_icon="res://icon.ico"
 
 [audio]
 

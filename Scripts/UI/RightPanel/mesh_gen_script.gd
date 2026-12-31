@@ -7,7 +7,7 @@ var held_image_data : ImageData = ImageData.new()
 var mesh_obj = preload("res://Misc/MeshObject/mesh_object.tscn")
 
 func _ready() -> void:
-	held_image_data.runtime_texture = preload("res://PicklesIdle.png")
+	held_image_data.runtime_texture = preload("res://Misc/TestAssets/Placeholder.png")
 	Global.deselect.connect(nullfy)
 	Global.reinfo.connect(enable)
 	nullfy()

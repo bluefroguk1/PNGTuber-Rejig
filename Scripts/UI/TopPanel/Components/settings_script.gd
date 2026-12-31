@@ -311,7 +311,7 @@ func _on_jitter_fix_drag_ended(value_changed: bool) -> void:
 	Engine.physics_jitter_fix = %JitterFix.value
 	Settings.save()
 
-func _on_pickles_gui_input(event: InputEvent) -> void:
+func _on_mascot_gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("lmb"):
 		counter += 1
 		check_dev_mode()

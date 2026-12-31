@@ -415,7 +415,7 @@ func set_always_on_top(toggle):
 	save()
 
 func get_custom_cursor() -> Image:
-	var cursor := (preload("res://Misc/TestAssets/PicklesCursor.png") as Texture2D).get_image()
+	var cursor := (preload("res://Misc/TestAssets/cursor.png") as Texture2D).get_image()
 	if theme_settings.custom_cursor_path.is_empty(): return cursor
 	if !FileAccess.file_exists(theme_settings.custom_cursor_path): return cursor
 	var loaded := Image.load_from_file(theme_settings.custom_cursor_path)

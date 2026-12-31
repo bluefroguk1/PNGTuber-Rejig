@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ba5cbuwdsxpl7"
-path="res://.godot/imported/PicklesCursor.png-7bf6f67584587b899ee934631440c023.ctex"
+uid="uid://bwhr0h54s528d"
+path="res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Misc/TestAssets/PicklesCursor.png"
-dest_files=["res://.godot/imported/PicklesCursor.png-7bf6f67584587b899ee934631440c023.ctex"]
+source_file="res://icon.png"
+dest_files=["res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex"]
 
 [params]
 

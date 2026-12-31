@@ -43,7 +43,6 @@ TR_ARROW_KEYS,Arrow Keys,Клавиши со стрелками
 TR_ARROW_KEYS_LR,Arrow Keys (L/R),Стрелки (Л/П)
 TR_ARROW_KEYS_UD,Arrow Keys (U/D),Стрелки (В/Н)
 TR_ASSETS,Assets,Ресурсы
-TR_ASSET_MODEL_DEMO,Asset Demo,Ресурсы
 TR_AURA,Aura,Аура
 TR_AUTO_LOAD_MODEL,Auto-Load Model,Автозагрузка модели
 TR_AUTO_LOAD_MODEL_MISSING,The last model could not be found: %s. Use Files > Open to select a model.,Не удалось найти последнюю модель: %s. Выберите модель через «Файлы» > «Открыть».
@@ -55,7 +54,6 @@ TR_AWAITING_INPUT,Awaiting Input…,Ожидание ввода…
 TR_BACKEND,Backend,Бэкенд
 TR_BASIC_CONCEPTS_FULL,"Some sliders use Amp and Freq. Here is a basic explanation: Amplitude controls how far the object moves, and Frequency controls how fast it moves from + to - over time.","Некоторые ползунки используют амплитуду и частоту. Амплитуда задаёт силу отклонения, а частота — скорость движения от + к - со временем."
 TR_BASIC_CONTROLS_FULL,"Sprite Controls:\n- Move Sprite: Click and drag.\n- Move Origin: Use the arrow keys, or hold Ctrl and click where you want the origin.\n- Use the mouse wheel on sliders for finer control.\n\nInput Remap:\n- Click the state button you want to remap,\n then press the new key.\n- Change States with Input captures input even when minimized, if enabled.\n\nBounce Controls:\n- Click the top bar of the bounce panel to adjust bounce and gravity.\n\nMouse Controls:\n- Mouse wheel: Zoom in or out.\n- Middle mouse button: Pan the camera.","Управление спрайтом:\n- Перемещение спрайта: нажмите и перетащите.\n- Перемещение точки отсчёта: используйте стрелки или удерживайте Ctrl и щёлкните по нужному месту.\n- Используйте колёсико мыши на ползунках для более точной настройки.\n\nПереназначение клавиш:\n- Нажмите кнопку состояния, которое хотите переназначить,\n затем нажмите новую клавишу.\n- Параметр «Смена состояния по вводу» перехватывает ввод даже в свёрнутом режиме, если включён.\n\nУправление отскоком:\n- Нажмите верхнюю полосу блока отскока, чтобы настроить силу отскока и гравитацию.\n\nУправление мышью:\n- Колёсико мыши: приближение и отдаление.\n- Средняя кнопка мыши: перемещение камеры."
-TR_BASIC_DEMO,Basic Demo,Базовая модель
 TR_BG_COLOR,BG Color,Цвет фона
 TR_BG_TEMP_BUTTON,Model with Background Demo,Модель с фоном
 TR_BIND_KEY,Bind Key,Назначить клавишу
@@ -84,7 +82,6 @@ TR_CENTER_WINDOW,Center Window,Центрировать окно
 TR_CHAIN_ROT_MAX,Chain Rot Max,Макс. вращение цепи
 TR_CHAIN_ROT_MIN,Chain Rot Min,Мин. вращение цепи
 TR_CHAIN_TARGET,Chain Target,Цель цепи
-TR_CHOOSE_DEMO,Choose Demo,Выбрать демо
 TR_CLIP_CHILDREN,Clip Children,Обрезать дочерние
 TR_CLOSED,Closed,Закрытый
 TR_CLOSED_LOOP,Closed Loop,Замкнутый цикл
@@ -121,7 +118,6 @@ TR_DELETE,Delete,Удалить
 TR_DELETE_KEY,Delete Key,Удалить клавишу
 TR_DELETE_LAYER,Delete Layer,Удалить слой
 TR_DELETE_STATE,Delete State,Удалить состояние
-TR_DEMO_MODEL,Demo Model's,Демо-модели
 TR_DESELECT,Deselect,Снять выделение
 TR_DETECT_HOTKEYS,Detect Hotkeys,Отслеживать горячие клавиши
 TR_DETECT_HOTKEYS_TOOLTIP,Making the software able to change States and other toggles using Hotkeys.,Позволяет менять состояния и переключатели с помощью горячих клавиш.
@@ -179,9 +175,7 @@ TR_FOLLOW_APPENDAGE,Follow Appendage,Слежение за придатком
 TR_FOLLOW_APPENDAGE_TIP,Follow Appendage Tip,Следовать за концом придатка
 TR_FOLLOW_EYE,Follow Eye,Следование за глазом
 TR_FOLLOW_GAZE,Follow Gaze,Следование за взглядом
-TR_FOLLOW_JOYPAD_DEMO,Joypad Demo,Геймпад
 TR_FOLLOW_MOUSE,Follow Movement,Следовать за движением
-TR_FOLLOW_MOUSE_DEMO,Follow Mouse Demo,Слежение за мышью
 TR_FOLLOW_MOUSE_SCREEN_LABEL,Mouse Follow Screen,Экран слежения за мышью
 TR_FREEZE_GAZE_KEY,Freeze Gaze Key,Клавиша фиксации взгляда
 TR_FREEZE_GAZE_KEY_TOOLTIP,"Press this key to keep the eyes looking where they are, even when the mouse moves. Press it again to follow the mouse.","Нажмите эту клавишу, чтобы глаза продолжали смотреть в ту же сторону, даже если мышь двигается. Нажмите ещё раз, чтобы снова следить за мышью."
@@ -314,7 +308,6 @@ TR_NONE,None,Нет
 TR_NONE_ANIMATED_SHEET,Non-Animated Sheet,Статичный спрайт-лист
 TR_NONE_ANIMATED_SHEET_TOOLTIP,Turns a sprite sheet into static frames you can choose from,Преобразует спрайт-лист в набор статичных кадров
 TR_NORMAL_MAP,Normal Map,Карта нормалей
-TR_NORMAL_MAP_DEMO,Normal Map Demo,Карты нормалей
 TR_OFFSETS_IMPORTED_SPRITES_WHEN_TRIM,Offsets imported Sprites when trimming is enabled,Смещения импортированных спрайтов при включенной обрезке
 TR_OFFSET_IMPORTED_SPRITE,Offset Imported Sprite,Смещение импортированного спрайта
 TR_OFFSET_X,Offset X,Смещение X
@@ -557,7 +550,7 @@ TR_WASD_AD,WASD (A/D),WASD (A/D)
 TR_WASD_WS,WASD (W/S),WASD (W/S)
 TR_WEBSOCKET_DOC,WebSocket Docs,Документация WebSocket
 TR_WELCOME,Welcome!,Добро пожаловать!
-TR_WHAT_IS_PNG_TUBING_FULL,"PNGTubing is a form of Vtubing. However, unlike Vtubing, it is much simpler and less costly. This is why it gained popularity in recent years. There are some different types of PNGTubing, this includes Static (like the model shown), Toon and Rigged. In this software -PNGTube-Remix, you can create both Static and Rigged! Even mix them up if needed. Hope you have fun!","PNGTubing — разновидность Vtubing, но гораздо проще и дешевле, поэтому он стал так популярен в последние годы. Есть разные виды PNGTubing: статичный (как показано), мультяшный и «риггед». В PNGTube-Remix можно делать и статичные, и риггед‑модели, а при желании смешивать подходы. Удачи и приятного творчества!"
+TR_WHAT_IS_PNG_TUBING_FULL,"PNGTubing is a form of Vtubing. However, unlike Vtubing, it is much simpler and less costly. This is why it gained popularity in recent years. There are some different types of PNGTubing, this includes Static (like the model shown), Toon and Rigged. In PNGTuber Rejig, you can create both Static and Rigged! Even mix them up if needed. Hope you have fun!","PNGTubing — разновидность Vtubing, но гораздо проще и дешевле, поэтому он стал так популярен в последние годы. Есть разные виды PNGTubing: статичный (как показано), мультяшный и «риггед». В PNGTube-Remix можно делать и статичные, и риггед‑модели, а при желании смешивать подходы. Удачи и приятного творчества!"
 TR_WHITE,White,Светлый
 TR_WIDTH,Width,Ширина
 TR_WIGGLE_APPENDAGE,Wiggle Appendage,Покачивание придатка

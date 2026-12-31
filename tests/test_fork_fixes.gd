@@ -44,7 +44,7 @@ func by_id(id) -> Node:
 
 
 func load_demo() -> void:
-	SaveAndLoad.load_file("res://DemoModels/PickleModel.pngRemix")
+	SaveAndLoad.load_file("res://tests/fixtures/model.pngRemix")
 	await wait(2.5)
 
 

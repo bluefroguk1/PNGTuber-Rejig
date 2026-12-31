@@ -12,7 +12,7 @@ var failures := 0
 
 func _ready() -> void:
 	await get_tree().create_timer(2.0).timeout
-	SaveAndLoad.load_file("res://DemoModels/PickleModel.pngRemix")
+	SaveAndLoad.load_file("res://tests/fixtures/model.pngRemix")
 	await get_tree().create_timer(2.5).timeout
 	test_rules()
 	await test_sign_in_and_event()

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjxmdyue5pp2x"
-path="res://.godot/imported/FollowMouseIcon.png-d769d93a42302b01980258b19f8b733c.ctex"
+uid="uid://8bgraej0s0ev"
+path="res://.godot/imported/face.png-b8bc5e15bd8408d41d126f9f5a1496c2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://DemoModels/Icons/FollowMouseIcon.png"
-dest_files=["res://.godot/imported/FollowMouseIcon.png-d769d93a42302b01980258b19f8b733c.ctex"]
+source_file="res://TutorialAssets/face.png"
+dest_files=["res://.godot/imported/face.png-b8bc5e15bd8408d41d126f9f5a1496c2.ctex"]
 
 [params]
 
