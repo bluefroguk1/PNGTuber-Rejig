@@ -100,6 +100,9 @@ func _on_duplicate_button_pressed():
 	var id_map = {}
 	for sprite in Global.held_sprites:
 		if sprite != null and is_instance_valid(sprite):
+			# A held child of a held sprite is already copied with its parent.
+			if _has_held_ancestor(sprite):
+				continue
 			var base = duplicate_single(sprite, id_map)
 			sprites.append(base)
 			var layers = %LayersTree.get_all_layeritems_with_parent(sprite.treeitem, true)
@@ -113,6 +116,8 @@ func _on_duplicate_button_pressed():
 	Global.get_sprite_states(Global.current_state)
 	Global.reparent_layers.emit(sprites)
 	Global.reparent_objects.emit(sprites)
+	# Saved positions are relative to the parent, so apply them again now the copies are under theirs.
+	Global.get_sprite_states(Global.current_state)
 
 func duplicate_single(sprite, id_map):
 	var obj = instantiate_by_type(sprite.sprite_type)
@@ -247,6 +252,17 @@ func finalize_duplicate(src, obj, id_map):
 	copy_shortcuts(src, obj)
 	id_map[src.sprite_id] = obj.sprite_id
 	obj.parent_id = src.parent_id
+
+func _has_held_ancestor(sprite) -> bool:
+	if sprite.treeitem == null:
+		return false
+	var item : TreeItem = sprite.treeitem.get_parent()
+	while item != null:
+		var meta = item.get_metadata(0)
+		if meta is Dictionary and meta.get("sprite_object") in Global.held_sprites:
+			return true
+		item = item.get_parent()
+	return false
 
 func finalize_child_duplicate(parent, t, obj, id_map):
 	obj.sprite_id = randi()

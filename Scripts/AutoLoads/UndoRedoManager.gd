@@ -7,6 +7,8 @@ static var redo_data : Array = []
 static func push_data(data : Variant = null):
 	if data == null: return
 	undo_data.append(data)
+	# A new edit makes the redo history stale: replaying it would restore an old value.
+	redo_data.clear()
 	#print(data)
 
 static func undo():
