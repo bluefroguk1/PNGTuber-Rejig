@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { background: #2d2d2d; color: #ddd; font: 12px sans-serif; margin: 8px; }
+  label { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  label span { width: 90px; text-align: right; }
+  input { flex: 1; background: #3d3d3d; color: inherit; border: 1px solid #555; padding: 4px; }
+  p { margin-left: 98px; color: #999; }
+</style>
+</head>
+<body>
+<label id="nameRow"><span id="nameLabel">Name</span><input id="name" list="names"><datalist id="names"></datalist></label>
+<label id="amountRow"><span>How many</span><input id="amount" type="number" min="1" value="1"></label>
+<label><span>Rejig port</span><input id="port" type="number" value="9322"></label>
+<p>In Rejig, start the server on the WebSocket tab.</p>
+<script>
+  const kinds = {
+    state: ["State", "list_states"],
+    sprite: ["Layer or group", "list_sprites"],
+    throw: ["Item (blank: any)", null],
+  };
+  const $ = (id) => document.getElementById(id);
+
+  window.connectElgatoStreamDeckSocket = (port, uuid, registerEvent, info, actionInfo) => {
+    const { action, context, payload } = JSON.parse(actionInfo);
+    const kind = kinds[action.split(".").pop()];
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+    const send = (message) => socket.send(JSON.stringify(message));
+
+    $("nameRow").hidden = !kind;
+    $("amountRow").hidden = !action.endsWith(".throw");
+    if (kind) $("nameLabel").textContent = kind[0];
+    $("name").value = payload.settings.name || "";
+    $("amount").value = payload.settings.amount || 1;
+
+    const save = () => send({ event: "setSettings", context: uuid, payload: { name: $("name").value, amount: Number($("amount").value) } });
+    $("name").onchange = save;
+    $("amount").onchange = save;
+    $("port").onchange = () => send({ event: "setGlobalSettings", context: uuid, payload: { port: Number($("port").value) } });
+
+    socket.onopen = () => {
+      send({ event: registerEvent, uuid });
+      send({ event: "getGlobalSettings", context: uuid });
+      send({ event: "sendToPlugin", action, context, payload: { list: kind && kind[1] } });
+    };
+    socket.onmessage = (e) => {
+      const message = JSON.parse(e.data);
+      if (message.event === "didReceiveGlobalSettings") {
+        $("port").value = message.payload.settings.port || 9322;
+      } else if (message.event === "sendToPropertyInspector") {
+        $("names").replaceChildren(...message.payload.names.map((name) => new Option(name)));
+      }
+    };
+  };
+</script>
+</body>
+</html>

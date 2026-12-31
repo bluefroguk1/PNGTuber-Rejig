@@ -108,6 +108,15 @@ func test_remote_control() -> void:
 			tracking = message
 			break
 	check(tracking.get("result") == "failed", "starting tracking without a tracker says so", tracking)
+	for event in ["toggle_sprite", "toggle_group"]:
+		app.send_text(JSON.stringify({event = event, sprite_name = "no such layer", group_name = "no such layer"}))
+		var answer: Dictionary = {}
+		for i in 3:
+			var message: Dictionary = await reply(app)
+			if message.get("event") == event:
+				answer = message
+				break
+		check(answer.get("result") == "failed", "%s on a missing name says so" % event, answer)
 	app.close()
 	WebsocketHandler.stop()
 

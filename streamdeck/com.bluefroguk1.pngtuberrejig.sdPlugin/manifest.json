@@ -1,0 +1,133 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.bluefroguk1.pngtuberrejig",
+  "Name": "PNGTuber Rejig",
+  "Version": "1.5.0.0",
+  "Author": "bluefroguk1",
+  "Description": "Control PNGTuber Rejig: states, layers, thrown items, microphone and face tracking.",
+  "Category": "PNGTuber Rejig",
+  "CategoryIcon": "imgs/state",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.state",
+      "Name": "Change state",
+      "Tooltip": "Switch the avatar to a state",
+      "Icon": "imgs/state",
+      "States": [
+        {
+          "Image": "imgs/state-0"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html"
+    },
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.sprite",
+      "Name": "Show or hide",
+      "Tooltip": "Show or hide a layer or group",
+      "Icon": "imgs/sprite",
+      "States": [
+        {
+          "Image": "imgs/sprite-0"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html"
+    },
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.throw",
+      "Name": "Throw item",
+      "Tooltip": "Throw an item at the avatar",
+      "Icon": "imgs/throw",
+      "States": [
+        {
+          "Image": "imgs/throw-0"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html"
+    },
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.pause",
+      "Name": "Pause throwing",
+      "Tooltip": "Pause or resume thrown items",
+      "Icon": "imgs/pause",
+      "States": [
+        {
+          "Image": "imgs/pause-0"
+        },
+        {
+          "Image": "imgs/pause-1"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.mic",
+      "Name": "Mute microphone",
+      "Tooltip": "Stop the avatar reacting to your voice",
+      "Icon": "imgs/mic",
+      "States": [
+        {
+          "Image": "imgs/mic-0"
+        },
+        {
+          "Image": "imgs/mic-1"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html",
+      "DisableAutomaticStates": true
+    },
+    {
+      "UUID": "com.bluefroguk1.pngtuberrejig.tracking",
+      "Name": "Face tracking",
+      "Tooltip": "Start or stop the face tracker",
+      "Icon": "imgs/tracking",
+      "States": [
+        {
+          "Image": "imgs/tracking-0"
+        },
+        {
+          "Image": "imgs/tracking-1"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "ui/settings.html",
+      "DisableAutomaticStates": true
+    }
+  ]
+}

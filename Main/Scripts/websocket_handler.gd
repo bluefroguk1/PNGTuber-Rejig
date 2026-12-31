@@ -643,7 +643,7 @@ func _on_message(peer_id: int, message: String):
 							# But we'll keep it simple: if match_sprite is provided, we sync.
 							pass
 
-					if result.has("success"):
+					if result.get("success", false):
 						var visibility_state = "visible" if result.visible else "hidden"
 						send(peer_id, JSON.stringify({"event": "toggle_sprite", "result": "success", "identifier": identifier, "visibility": visibility_state}))
 					else:
@@ -729,7 +729,7 @@ func _on_message(peer_id: int, message: String):
 					else:
 						result = toggle_sprite_by_identifier(identifier)
 
-					if result.has("success"):
+					if result.get("success", false):
 						var visibility_state = "visible" if result.visible else "hidden"
 						send(peer_id, JSON.stringify({"event": "toggle_group", "result": "success", "identifier": identifier, "visibility": visibility_state}))
 					else:

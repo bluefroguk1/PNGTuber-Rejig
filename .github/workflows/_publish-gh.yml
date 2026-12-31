@@ -96,12 +96,18 @@ jobs:
         working-directory: build/windows
         run: zip -qr PNGTuber-Rejig-win32-x86_64.zip .
 
+      - name: Package Stream Deck plugin
+        working-directory: streamdeck
+        run: zip -qr ../PNGTuber-Rejig.streamDeckPlugin com.bluefroguk1.pngtuberrejig.sdPlugin
+
       - name: Release to ${{ inputs.tag }} tag
         uses: softprops/action-gh-release@v2
         with:
           name: '${{ inputs.name }}'
           tag_name: ${{ inputs.tag }}
-          files: 'build/windows/PNGTuber-Rejig-win32-x86_64.zip'
+          files: |
+            build/windows/PNGTuber-Rejig-win32-x86_64.zip
+            PNGTuber-Rejig.streamDeckPlugin
 
   publish-mac-zip:
     needs: [publish-gh]
