@@ -25,6 +25,7 @@ func _ready() -> void:
 	test_preview_transparency()
 	test_old_settings_are_kept()
 	await test_unsaved_changes()
+	test_remote_asset_switch()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
 	get_tree().quit(1 if failures else 0)
 
@@ -95,6 +96,30 @@ func test_recent_files() -> void:
 	check(files.get_item_text(2) == "Open Recent" and files.get_item_text(1) == "TR_OPEN", "the menu sits under Open")
 	check(files.get_item_submenu_node(files.get_item_index(14)) != null, "Import still has its submenu")
 	Settings.theme_settings.recent_files = before
+
+
+func test_remote_asset_switch() -> void:
+	var sprite = get_tree().get_nodes_in_group("Sprites")[0]
+	var id: String = str(int(sprite.sprite_id))
+	var switch: Node = sprite.get_node("%Sprite2D")
+	sprite.is_asset = true
+	sprite.sprite_data.visible = true
+	sprite.save_state(Global.current_state)
+	switch.visible = false
+	sprite.was_active_before = false
+	var reply: Dictionary = WebsocketHandler.toggle_sprite_by_identifier(id)
+	check(reply.visible and switch.visible and sprite.was_active_before, "one toggle shows a hidden asset")
+	WebsocketHandler.toggle_sprite_by_identifier(id)
+	check(not switch.visible and sprite.get_value("visible"), "the next hides it, without touching the state")
+	WebsocketHandler.show_sprite_by_identifier(id)
+	check(switch.visible, "show works too")
+	WebsocketHandler.hide_sprite_by_identifier(id)
+	check(not switch.visible and sprite.get_value("visible"), "and hide")
+	sprite.is_asset = false
+	switch.visible = true
+	WebsocketHandler.toggle_sprite_by_identifier(id)
+	check(not sprite.get_value("visible"), "an ordinary layer still toggles its state")
+	WebsocketHandler.toggle_sprite_by_identifier(id)
 
 
 func test_gate_filter() -> void:

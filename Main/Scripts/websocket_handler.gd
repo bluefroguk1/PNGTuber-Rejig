@@ -260,32 +260,34 @@ func find_sprite_by_identifier(identifier: String):
 	
 	return null
 
+## An asset is switched the way its hotkey does it, leaving each state's Visible setting alone.
+func _is_shown(sprite) -> bool:
+	if sprite.is_asset:
+		return sprite.get_node("%Sprite2D").visible
+	return sprite.get_value("visible")
+
+func _set_shown(sprite, shown: bool) -> void:
+	if not sprite.is_asset:
+		sprite.sprite_data.visible = shown
+		sprite.visible = shown
+		sprite.save_state(Global.current_state)
+	if sprite.has_node("%Sprite2D"):
+		sprite.get_node("%Sprite2D").visible = shown
+	if "was_active_before" in sprite:
+		sprite.was_active_before = shown
+
+## The layer and everything inside it.
+func _set_shown_with_children(sprite, shown: bool) -> void:
+	for item in [sprite] + get_all_sprite_children_recursive(sprite):
+		_set_shown(item, shown)
+	Global.reinfo.emit()
+	Global.update_layer_visib.emit()
+
 func hide_sprite_by_identifier(identifier: String) -> bool:
 	"""Hide a sprite by its name or ID. If it's a group, hides all children too. Returns true if successful, false if sprite not found"""
 	var sprite = find_sprite_by_identifier(identifier)
 	if sprite != null:
-		# Hide the main sprite
-		sprite.sprite_data.visible = false
-		sprite.visible = false
-		sprite.save_state(Global.current_state)
-		if sprite.has_node("%Sprite2D"):
-			sprite.get_node("%Sprite2D").visible = false
-		if "was_active_before" in sprite:
-			sprite.was_active_before = false
-		
-		# Hide all children recursively if this is a group
-		var children = get_all_sprite_children_recursive(sprite)
-		for child in children:
-			child.sprite_data.visible = false
-			child.visible = false
-			child.save_state(Global.current_state)
-			if child.has_node("%Sprite2D"):
-				child.get_node("%Sprite2D").visible = false
-			if "was_active_before" in child:
-				child.was_active_before = false
-		
-		Global.reinfo.emit()
-		Global.update_layer_visib.emit()
+		_set_shown_with_children(sprite, false)
 		return true
 	return false
 
@@ -293,28 +295,7 @@ func show_sprite_by_identifier(identifier: String) -> bool:
 	"""Show a sprite by its name or ID. If it's a group, shows all children too. Returns true if successful, false if sprite not found"""
 	var sprite = find_sprite_by_identifier(identifier)
 	if sprite != null:
-		# Show the main sprite
-		sprite.sprite_data.visible = true
-		sprite.visible = true
-		sprite.save_state(Global.current_state)
-		if sprite.has_node("%Sprite2D"):
-			sprite.get_node("%Sprite2D").visible = true
-		if "was_active_before" in sprite:
-			sprite.was_active_before = true
-		
-		# Show all children recursively if this is a group
-		var children = get_all_sprite_children_recursive(sprite)
-		for child in children:
-			child.sprite_data.visible = true
-			child.visible = true
-			child.save_state(Global.current_state)
-			if child.has_node("%Sprite2D"):
-				child.get_node("%Sprite2D").visible = true
-			if "was_active_before" in child:
-				child.was_active_before = true
-		
-		Global.reinfo.emit()
-		Global.update_layer_visib.emit()
+		_set_shown_with_children(sprite, true)
 		return true
 	return false
 
@@ -322,33 +303,8 @@ func toggle_sprite_by_identifier(identifier: String) -> Dictionary:
 	"""Toggle a sprite's visibility by its name or ID. If it's a group, toggles all children too. Returns result dictionary with success status and visibility state"""
 	var sprite = find_sprite_by_identifier(identifier)
 	if sprite != null:
-		var current_visibility = sprite.get_value("visible")
-		var new_visibility = !current_visibility
-		
-		# Toggle the main sprite
-		sprite.sprite_data.visible = new_visibility
-		sprite.visible = new_visibility
-		sprite.save_state(Global.current_state)
-		
-		# Sync with reaction_config logic
-		if sprite.has_node("%Sprite2D"):
-			sprite.get_node("%Sprite2D").visible = new_visibility
-		if "was_active_before" in sprite:
-			sprite.was_active_before = new_visibility
-		
-		# Toggle all children recursively if this is a group
-		var children = get_all_sprite_children_recursive(sprite)
-		for child in children:
-			child.sprite_data.visible = new_visibility
-			child.visible = new_visibility
-			child.save_state(Global.current_state)
-			if child.has_node("%Sprite2D"):
-				child.get_node("%Sprite2D").visible = new_visibility
-			if "was_active_before" in child:
-				child.was_active_before = new_visibility
-		
-		Global.reinfo.emit()
-		Global.update_layer_visib.emit()
+		var new_visibility = not _is_shown(sprite)
+		_set_shown_with_children(sprite, new_visibility)
 		return {"success": true, "visible": new_visibility}
 	return {"success": false}
 
@@ -388,7 +344,7 @@ func get_all_groups() -> Array:
 			
 			groups.append({
 				"name": sprite.sprite_name,
-				"visible": sprite.get_value("visible"),
+				"visible": _is_shown(sprite),
 				"id": sprite.sprite_id,
 				"children": child_names,
 				"child_count": children.size()
@@ -406,7 +362,7 @@ func get_all_sprite_names() -> Array:
 		
 		sprite_list.append({
 			"name": sprite.sprite_name,
-			"visible": sprite.get_value("visible"),
+			"visible": _is_shown(sprite),
 			"id": sprite.sprite_id,
 			"is_group": has_children(sprite),
 			"children": child_names,
@@ -628,16 +584,9 @@ func _on_message(peer_id: int, message: String):
 						var target = find_sprite_by_identifier(identifier)
 						var source = find_sprite_by_identifier(match_sprite)
 						if target != null and source != null:
-							var source_visible = source.get_value("visible")
+							var source_visible = _is_shown(source)
 							var new_visible = !source_visible if reverse else source_visible
-							target.sprite_data.visible = new_visible
-							target.visible = new_visible
-							target.save_state(Global.current_state)
-							if target.has_node("%Sprite2D"):
-								target.get_node("%Sprite2D").visible = new_visible
-							if "was_active_before" in target:
-								target.was_active_before = new_visible
-							
+							_set_shown(target, new_visible)
 							Global.reinfo.emit()
 							Global.update_layer_visib.emit()
 							result = {"success": true, "visible": new_visible}
@@ -707,30 +656,10 @@ func _on_message(peer_id: int, message: String):
 						var target = find_sprite_by_identifier(identifier)
 						var source = find_sprite_by_identifier(match_sprite)
 						if target != null and source != null:
-							var source_visible = source.get_value("visible")
+							var source_visible = _is_shown(source)
 							var new_visible = !source_visible if reverse else source_visible
 							
-							# Apply to group (and children)
-							target.sprite_data.visible = new_visible
-							target.visible = new_visible
-							target.save_state(Global.current_state)
-							if target.has_node("%Sprite2D"):
-								target.get_node("%Sprite2D").visible = new_visible
-							if "was_active_before" in target:
-								target.was_active_before = new_visible
-								
-							var children = get_all_sprite_children_recursive(target)
-							for child in children:
-								child.sprite_data.visible = new_visible
-								child.visible = new_visible
-								child.save_state(Global.current_state)
-								if child.has_node("%Sprite2D"):
-									child.get_node("%Sprite2D").visible = new_visible
-								if "was_active_before" in child:
-									child.was_active_before = new_visible
-							
-							Global.reinfo.emit()
-							Global.update_layer_visib.emit()
+							_set_shown_with_children(target, new_visible)
 							result = {"success": true, "visible": new_visible}
 						else:
 							result = {"success": false}
