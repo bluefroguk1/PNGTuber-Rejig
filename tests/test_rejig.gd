@@ -21,6 +21,7 @@ func _ready() -> void:
 	test_startup_options()
 	test_update_message()
 	test_recent_files()
+	test_no_save_before_load()
 	test_update_download()
 	test_preview_transparency()
 	test_old_settings_are_kept()
@@ -120,6 +121,18 @@ func test_remote_asset_switch() -> void:
 	WebsocketHandler.toggle_sprite_by_identifier(id)
 	check(not sprite.get_value("visible"), "an ordinary layer still toggles its state")
 	WebsocketHandler.toggle_sprite_by_identifier(id)
+
+
+func test_no_save_before_load() -> void:
+	Settings.save()
+	var saved: PackedByteArray = FileAccess.get_file_as_bytes(Settings.save_location)
+	var before: float = Settings.theme_settings.osf_mouth_strength
+	Settings.loaded = false
+	Settings.theme_settings.osf_mouth_strength = before + 1.0
+	Settings.save()
+	check(FileAccess.get_file_as_bytes(Settings.save_location) == saved, "nothing is saved before the settings are read")
+	Settings.theme_settings.osf_mouth_strength = before
+	Settings.loaded = true
 
 
 func test_gate_filter() -> void:

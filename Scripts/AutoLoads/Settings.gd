@@ -151,6 +151,9 @@ func save_before_closing() -> bool:
 	return true
 
 func save() -> void:
+	# Until the file has been read, theme_settings holds only defaults.
+	if not loaded:
+		return
 	var error := Util.store_var_atomic(save_location, theme_settings)
 	if error != OK:
 		push_error("Settings: failed to save: %s" % error_string(error))
@@ -169,6 +172,9 @@ func setup_auto_save():
 		save_timer.start()
 	else:
 		save_timer.stop()
+
+signal settings_loaded
+var loaded := false
 
 func _ready():
 	get_tree().node_added.connect(_on_node_added)
@@ -230,6 +236,9 @@ func _ready():
 			file_error.emit("INITIAL_SAVE_ERROR", FileAccess.get_open_error())
 		loaded_UI(theme_settings.theme_id)
 		set_backed_default()
+
+	loaded = true
+	settings_loaded.emit()
 
 	# After the saved window has been restored, which would undo it.
 	if CommandLine.options.minimized:

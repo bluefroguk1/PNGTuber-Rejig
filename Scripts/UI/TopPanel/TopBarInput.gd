@@ -70,6 +70,8 @@ func _ready() -> void:
 	_update_window_button()
 	_check_auto_saves()
 	await get_tree().physics_frame
+	if not Settings.loaded:
+		await Settings.settings_loaded
 	_on_mode_id_pressed(1 if CommandLine.options.preview else Settings.theme_settings.mode)
 
 
