@@ -6,7 +6,7 @@
   "Author": "bluefroguk1",
   "Description": "Control PNGTuber Rejig: states, layers, thrown items, microphone and face tracking.",
   "Category": "PNGTuber Rejig",
-  "CategoryIcon": "imgs/state",
+  "CategoryIcon": "imgs/category",
   "Icon": "imgs/plugin",
   "CodePath": "bin/plugin.js",
   "SDKVersion": 2,
