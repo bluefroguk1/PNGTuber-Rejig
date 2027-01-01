@@ -33,6 +33,7 @@ Compared with the Remix code it was forked from, Rejig has these changes.
 * Command-line options to open a model, start in Preview mode and start minimised.
 
 **Saving and editing**
+* Files > Open Recent lists the last ten models.
 * Rejig asks before you lose unsaved changes, writes files more safely and keeps the last five backups.
 * Fixes for duplicating layers, undo and redo, hotkeys, cycles and PSD import.
 

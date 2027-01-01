@@ -294,6 +294,7 @@ func save_model(path: String) -> bool:
 	Global.save_path = path
 	if !path.begins_with("res://"):
 		save_backup(save_dict, path)
+	Settings.add_recent(path)
 
 	Global.project_updates.emit("Project Saved!")
 	save_dict.clear()
@@ -479,6 +480,7 @@ func load_model(path: String, load_dict: Dictionary) -> void:
 
 	Global.main.get_node("%Marker").current_screen = Global.settings_dict.monitor
 	Global.save_path = path
+	Settings.add_recent(path)
 	Global.project_updates.emit("Project Loaded!")
 	Global.remake_image_manager.emit()
 	Global.load_model.emit()

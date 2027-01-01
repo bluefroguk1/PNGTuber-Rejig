@@ -20,6 +20,7 @@ func _ready() -> void:
 	test_tracker_packet()
 	test_startup_options()
 	test_update_message()
+	test_recent_files()
 	test_update_download()
 	test_preview_transparency()
 	test_old_settings_are_kept()
@@ -76,6 +77,24 @@ func test_update_download() -> void:
 	check(not update.matches(path, "ab12"), "a changed one does not")
 	DirAccess.remove_absolute(path)
 	check(not update.is_installed(OS.get_user_data_dir()), "a copy with no uninstaller is not updated in place")
+
+
+func test_recent_files() -> void:
+	var before: Array = Settings.theme_settings.recent_files
+	Settings.theme_settings.recent_files = []
+	for i in 12:
+		Settings.add_recent("C:\\puppets\\%d.pngRemix" % i)
+	Settings.add_recent("C:/puppets/5.pngRemix")
+	Settings.add_recent("res://demo.pngRemix")
+	Settings.add_recent(Settings.autosave_location + "/auto.pngRemix")
+	var recent: Array = Settings.theme_settings.recent_files
+	check(recent.size() == 10 and recent[0] == "C:/puppets/5.pngRemix" and recent[1] == "C:/puppets/11.pngRemix",
+			"ten recent files, newest first", recent)
+	check(recent.count("C:/puppets/5.pngRemix") == 1, "reopening a file moves it up instead of listing it twice")
+	var files: PopupMenu = get_tree().root.find_children("FilesButton", "MenuButton", true, false)[0].get_popup()
+	check(files.get_item_text(2) == "Open Recent" and files.get_item_text(1) == "TR_OPEN", "the menu sits under Open")
+	check(files.get_item_submenu_node(files.get_item_index(14)) != null, "Import still has its submenu")
+	Settings.theme_settings.recent_files = before
 
 
 func test_gate_filter() -> void:

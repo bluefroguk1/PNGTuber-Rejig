@@ -61,6 +61,7 @@ const SAVED_LAYOUT_PATH := "user://layout.tres"
 	udp_port = 11573,
 	websocket_allow_web = false,
 	spout_output = false,
+	recent_files = [],
 	twitch_client_id = "",
 	twitch_auto_connect = false,
 	twitch_rules = [],
@@ -124,6 +125,20 @@ func save_current() -> bool:
 
 ## Returns false when the app should stay open because the work could not be saved.
 ## That only happens once, so a second close always works.
+## For Files > Open Recent: newest first, without demo files and autosaves.
+func add_recent(path: String) -> void:
+	path = path.replace("\\", "/")
+	if path.begins_with("res://") or path.get_extension().to_lower() != "pngremix":
+		return
+	if path.begins_with(autosave_location.replace("\\", "/") + "/"):
+		return
+	var recent: Array = theme_settings.recent_files.duplicate()
+	recent.erase(path)
+	recent.push_front(path)
+	theme_settings.recent_files = recent.slice(0, 10)
+	save()
+
+
 func save_before_closing() -> bool:
 	if theme_settings.save_on_exit:
 		if !save_current() and !exit_save_failed:

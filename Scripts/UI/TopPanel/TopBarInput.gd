@@ -37,6 +37,7 @@ var settings_scene := preload("res://UI/EditorUI/TopUI/Components/Settings_popup
 var tutorial_scene := preload("res://UI/EditorUI/TopUI/Components/tutorial_pop_up.tscn")
 
 var file_import_submenu: PopupMenu = PopupMenu.new()
+var recent_menu: PopupMenu = PopupMenu.new()
 var grid_size_dialog: AcceptDialog = null
 var grid_size_spinbox: SpinBox = null
 
@@ -64,11 +65,49 @@ func _ready() -> void:
 		file_import_submenu.add_item(tr_name)
 	files_button.get_popup().set_item_submenu_node(4, file_import_submenu)
 	file_import_submenu.id_pressed.connect(_on_file_import_id_pressed)
+	_setup_recent_menu()
 
 	_update_window_button()
 	_check_auto_saves()
 	await get_tree().physics_frame
 	_on_mode_id_pressed(1 if CommandLine.options.preview else Settings.theme_settings.mode)
+
+
+## Files > Open Recent, just under Open.
+func _setup_recent_menu() -> void:
+	var files: PopupMenu = files_button.get_popup()
+	files.add_submenu_node_item("Open Recent", recent_menu)
+	files.set_item_index(files.item_count - 1, files.get_item_index(1) + 1)
+	files.about_to_popup.connect(_fill_recent_menu)
+	recent_menu.index_pressed.connect(_on_recent_pressed)
+	_fill_recent_menu()
+
+
+func _fill_recent_menu() -> void:
+	recent_menu.clear()
+	for path in Settings.theme_settings.recent_files:
+		recent_menu.add_item(path.get_file())
+		var index: int = recent_menu.item_count - 1
+		recent_menu.set_item_auto_translate_mode(index, Node.AUTO_TRANSLATE_MODE_DISABLED)
+		recent_menu.set_item_metadata(index, path)
+		recent_menu.set_item_tooltip(index, path)
+		recent_menu.set_item_disabled(index, not FileAccess.file_exists(path))
+	if recent_menu.item_count == 0:
+		recent_menu.add_item("No recent files")
+		recent_menu.set_item_disabled(0, true)
+	else:
+		recent_menu.add_separator()
+		recent_menu.add_item("Clear List")
+
+
+func _on_recent_pressed(index: int) -> void:
+	var path: Variant = recent_menu.get_item_metadata(index)
+	if path == null:
+		Settings.theme_settings.recent_files = []
+		Settings.save()
+		_fill_recent_menu()
+	else:
+		SaveAndLoad.unless_unsaved(func() -> void: SaveAndLoad.load_file(path, true))
 
 
 func _check_dev_mode(enabled: bool = false) -> void:
