@@ -49,15 +49,18 @@ function onRejig(message) {
   for (const key of keys.values()) key.pressed = false;
 }
 
+// Rejig takes a state's name or its number, so match either.
+const isCurrent = (name) => Boolean(name) && (name === status.state_name || Number(name) === status.state_id);
+
 function paint() {
   for (const [context, key] of keys) {
     const on = { pause: status.throwables_paused, mic: status.mic_muted, tracking: status.tracking }[key.action];
     if (on !== undefined || ["pause", "mic", "tracking"].includes(key.action)) {
       toDeck({ event: "setState", context, payload: { state: on ? 1 : 0 } });
     } else if (key.action === "state") {
-      // Rejig takes a state's name or its number, so match either.
-      const current = key.settings.name && (key.settings.name === status.state_name || Number(key.settings.name) === status.state_id);
-      toDeck({ event: "setTitle", context, payload: { title: current ? `● ${key.settings.name}` : key.settings.name || "" } });
+      const on = isCurrent(key.settings.name);
+      toDeck({ event: "setState", context, payload: { state: on ? 1 : 0 } });
+      toDeck({ event: "setTitle", context, payload: { title: `${key.settings.name || ""}\n${on ? "ON" : "OFF"}` } });
     }
   }
 }
@@ -65,7 +68,7 @@ function paint() {
 function command(key) {
   const name = key.settings.name || "";
   switch (key.action) {
-    case "state": return { event: "state", state_name: name };
+    case "state": return { event: "state", state_name: isCurrent(name) ? "1" : name };
     case "sprite": return { event: "toggle_sprite", sprite_name: name };
     case "throw": return name ? { event: "throw_item", item_name: name, amount: Number(key.settings.amount) || 1 } : { event: "throw_random" };
     case "pause": return { event: "toggle_throwables_pause" };

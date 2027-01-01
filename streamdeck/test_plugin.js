@@ -66,7 +66,11 @@ server.on("upgrade", async (request, connection) => {
   press("mic", "mic");
   check(await until((m) => m.event === "setState" && m.context === "mic" && m.payload.state === 0), "unmuting clears it");
   press("state", "state");
-  check(await until((m) => m.event === "setTitle" && m.context === "state" && m.payload.title === "● 2"), "the current state is marked");
+  check(await until((m) => m.event === "setState" && m.context === "state" && m.payload.state === 1), "the key turns on with its state");
+  check(await until((m) => m.event === "setTitle" && m.context === "state" && m.payload.title === "2\nON"), "and says so");
+  press("state", "state");
+  check(await until((m) => m.event === "setState" && m.context === "state" && m.payload.state === 0), "a second press goes back and turns it off");
+  check(await until((m) => m.event === "setTitle" && m.context === "state" && m.payload.title === "2\nOFF"), "and says so too");
   press("bad", "sprite");
   check(await until((m) => m.event === "showAlert" && m.context === "bad"), "a command Rejig refuses raises an alert");
   received.length = 0;
