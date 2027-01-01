@@ -218,6 +218,7 @@ func _on_mode_id_pressed(id: int) -> void:
 
 
 func _on_bg_id_pressed(id: int) -> void:
+	CommandLine.transparent = false
 	Global.settings_dict.is_transparent = false
 
 	match id:
@@ -373,6 +374,7 @@ func _on_inputs_button_pressed() -> void:
 
 
 func _on_color_picker_color_changed(color: Color) -> void:
+	CommandLine.transparent = false
 	Global.settings_dict.bg_color = color
 	if not Global.is_editor:
 		RenderingServer.set_default_clear_color(color)

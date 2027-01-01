@@ -20,6 +20,7 @@ func _ready() -> void:
 	test_tracker_packet()
 	test_startup_options()
 	test_update_message()
+	test_preview_transparency()
 	test_old_settings_are_kept()
 	await test_unsaved_changes()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
@@ -42,6 +43,18 @@ func test_update_message() -> void:
 	check(update.message("v1.4-11-g18ef7a7", sha) == "A different build is available.", "another commit is offered")
 	check(update.message("", sha).begins_with("This copy has no version"), "no version file is said so")
 	check(update.message("c4c8b7d", "") == "Could not check for updates.", "no answer is said so")
+
+
+func test_preview_transparency() -> void:
+	var before: int = Global.mode
+	Global.mode = 0
+	CommandLine.transparent = true
+	Global.mode = 1
+	check(get_viewport().transparent_bg, "a preview launch has a transparent background")
+	Global.mode = 0
+	check(not get_viewport().transparent_bg, "the editor stays opaque")
+	CommandLine.transparent = false
+	Global.mode = before
 
 
 func test_gate_filter() -> void:

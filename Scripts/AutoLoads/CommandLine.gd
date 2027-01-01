@@ -2,6 +2,8 @@ extends Node
 
 ## Startup options, e.g. --model="C:/puppets/me.pngRemix" --preview --minimized
 var options := {model = "", preview = false, minimized = false}
+## --preview shows a transparent background until another one is picked.
+var transparent := false
 
 
 static func parse(arguments: PackedStringArray) -> Dictionary:
@@ -23,6 +25,7 @@ static func parse(arguments: PackedStringArray) -> Dictionary:
 func _ready():
 	# Both lists, so that no "--" is needed in front of the options.
 	options = parse(OS.get_cmdline_args() + OS.get_cmdline_user_args())
+	transparent = options.preview
 	for argument in OS.get_cmdline_user_args():
 		if argument.contains("="):
 			var key_value = argument.split("=");

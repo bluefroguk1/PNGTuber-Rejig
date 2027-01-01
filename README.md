@@ -72,7 +72,7 @@ For shortcuts and launchers such as [Autostarter](https://github.com/bluefroguk1
 ```
 
 - `--model=` opens that model instead of the last one. Give the full path.
-- `--preview` starts in Preview mode.
+- `--preview` starts in Preview mode with a transparent background.
 - `--minimized` starts minimised. Spout output keeps running, but OBS cannot capture a minimised window.
 
 ## Built With

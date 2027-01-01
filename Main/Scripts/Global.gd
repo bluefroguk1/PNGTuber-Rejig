@@ -230,6 +230,7 @@ func set_mode(new_mode) -> void:
 	mode_changed.emit(mode)
 
 func set_background_transparency(enabled: bool) -> void:
+	enabled = enabled or (CommandLine.transparent and mode == 1)
 	var is_macos := OS.has_feature("macos")
 	var transparency_available := DisplayServer.is_window_transparency_available() if is_macos else false
 	var use_transparency := WindowPolicy.transparency_enabled(enabled, is_macos, transparency_available)
