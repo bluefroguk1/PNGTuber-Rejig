@@ -240,16 +240,18 @@ func _ready():
 	loaded = true
 	settings_loaded.emit()
 
-	# After the saved window has been restored, which would undo it.
-	if CommandLine.options.minimized:
-		get_window().mode = Window.MODE_MINIMIZED
-	
 	get_window().size_changed.connect(window_size_changed)
 	
 	await get_tree().create_timer(0.05).timeout
 	get_window().size = Settings.theme_settings.screen_size
 	if OS.has_feature("macos"):
 		restore_window_if_offscreen()
+	# After the saved size has been restored, which would undo it. Maximised first, so
+	# the picture sent to OBS is full size and restoring from the taskbar fills the screen.
+	if CommandLine.options.minimized:
+		get_window().mode = Window.MODE_MAXIMIZED
+		await get_tree().create_timer(0.3).timeout
+		get_window().mode = Window.MODE_MINIMIZED
 	check_ui()
 #	top_bar.check_data()
 	if top_bar != null && is_instance_valid(top_bar):
