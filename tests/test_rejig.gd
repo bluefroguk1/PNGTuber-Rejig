@@ -20,6 +20,7 @@ func _ready() -> void:
 	test_tracker_packet()
 	test_startup_options()
 	test_update_message()
+	test_update_download()
 	test_preview_transparency()
 	test_old_settings_are_kept()
 	await test_unsaved_changes()
@@ -55,6 +56,26 @@ func test_preview_transparency() -> void:
 	check(not get_viewport().transparent_bg, "the editor stays opaque")
 	CommandLine.transparent = false
 	Global.mode = before
+
+
+func test_update_download() -> void:
+	var update := preload("res://Scripts/UI/TopPanel/update_check.gd")
+	var url := "https://github.com/bluefroguk1/PNGTuber-Rejig/releases/download/nightly/PNGTuber-Rejig-setup.exe"
+	var item := {name = "PNGTuber-Rejig-setup.exe", browser_download_url = url, digest = "sha256:ab12"}
+	check(update.setup_asset({assets = [item]}) == {url = url, sha256 = "ab12"}, "the installer and its checksum are found")
+	item.digest = null
+	check(update.setup_asset({assets = [item]}).is_empty(), "no checksum, no automatic update")
+	item.digest = "sha256:ab12"
+	item.browser_download_url = "https://example.test/PNGTuber-Rejig-setup.exe"
+	check(update.setup_asset({assets = [item]}).is_empty(), "nor from anywhere else")
+	var path := OS.get_user_data_dir().path_join("checksum_test")
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string("abc")
+	file.close()
+	check(update.matches(path, "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"), "a good download matches")
+	check(not update.matches(path, "ab12"), "a changed one does not")
+	DirAccess.remove_absolute(path)
+	check(not update.is_installed(OS.get_user_data_dir()), "a copy with no uninstaller is not updated in place")
 
 
 func test_gate_filter() -> void:

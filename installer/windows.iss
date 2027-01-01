@@ -35,3 +35,11 @@ Name: "{autodesktop}\PNGTuber Rejig"; Filename: "{app}\PNGTuber-Rejig.exe"; Task
 
 [Run]
 Filename: "{app}\PNGTuber-Rejig.exe"; Description: "Start PNGTuber Rejig"; Flags: nowait postinstall skipifsilent
+; An update started from inside Rejig reopens it.
+Filename: "{app}\PNGTuber-Rejig.exe"; Flags: nowait; Check: Relaunching
+
+[Code]
+function Relaunching: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;

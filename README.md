@@ -43,7 +43,7 @@ Compared with the Remix code it was forked from, Rejig has these changes.
 
 On Windows, run `PNGTuber-Rejig-setup.exe` from the [nightly release](https://github.com/bluefroguk1/PNGTuber-Rejig/releases/tag/nightly), or unzip the zip anywhere. The installer is not signed, so Windows SmartScreen may warn you.
 
-About > Check for Updates tells you when a different build is out. Run the new installer over the old one; your settings stay.
+About > Check for Updates tells you when a different build is out. An installed copy can then download it, check it against the checksum GitHub publishes, install it and reopen. From the zip it opens the download page. Your settings stay.
 
 ## Twitch triggers
 
