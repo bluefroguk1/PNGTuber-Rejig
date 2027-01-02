@@ -177,6 +177,27 @@ step = 1.0
 value_to_update = "drag_snap"
 has_alt_values = true
 
+[node name="JiggleStiffnessBSlider" parent="VBoxContainer" unique_id=1801240001 instance=ExtResource("1_h5u6y")]
+unique_name_in_owner = true
+layout_mode = 2
+sp_type = ""
+label_text = "TR_JIGGLE_STIFFNESS"
+max_value = 100.0
+step = 1.0
+value_to_update = "jiggle_stiffness"
+has_alt_values = true
+
+[node name="JiggleDampingBSlider" parent="VBoxContainer" unique_id=1801240002 instance=ExtResource("1_h5u6y")]
+unique_name_in_owner = true
+layout_mode = 2
+sp_type = ""
+label_text = "TR_JIGGLE_DAMPING"
+max_value = 100.0
+step = 1.0
+value = 30.0
+value_to_update = "jiggle_damping"
+has_alt_values = true
+
 [node name="StretchBSlider" parent="VBoxContainer" unique_id=2132906058 instance=ExtResource("1_h5u6y")]
 unique_name_in_owner = true
 layout_mode = 2

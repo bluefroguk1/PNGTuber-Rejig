@@ -51,6 +51,7 @@ var applied_pos_offset : Vector2 = Vector2.ZERO
 
 var modifier_global : Vector2 =  Vector2.ZERO
 var yvel : float = 0.0
+var jiggle_velocity : Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	placeholder_position = actor.global_position
@@ -258,6 +259,11 @@ func add_parent_physics(length : float) -> float:
 	return leng
 
 func drag(_delta : float):
+	var stiffness : float = actor.get_value("jiggle_stiffness")
+	if stiffness > 0:
+		jiggle(stiffness)
+		return
+	jiggle_velocity = Vector2.ZERO
 	var drag_speed = actor.get_value("dragSpeed")
 	var target = modifier_node.global_position + last_wobble_pos
 	if drag_speed > 0:
@@ -266,6 +272,17 @@ func drag(_delta : float):
 		applied_pos = applied_pos.lerp(actor.to_local(dragger.global_position), 0.5)
 	else:
 		dragger.global_position = target
+
+## A damped spring that replaces Drag, so the layer overshoots and settles.
+func jiggle(stiffness : float) -> void:
+	# The rest position leaves out the layer's own offset, or nothing would pull it home.
+	var rest_node : Node2D = modifier_node.get_parent()
+	var target : Vector2 = rest_node.global_position + last_wobble_pos
+	var damping : float = lerpf(0.02, 0.5, actor.get_value("jiggle_damping") / 100.0)
+	jiggle_velocity += (target - dragger.global_position) * stiffness * 0.005
+	jiggle_velocity *= 1.0 - damping
+	dragger.global_position += jiggle_velocity
+	applied_pos = rest_node.to_local(dragger.global_position)
 
 func wobble(delta: float) -> void:
 	if actor.is_default("xFrq"):

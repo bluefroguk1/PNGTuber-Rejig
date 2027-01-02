@@ -437,6 +437,8 @@ TR_SIZE_X,Size X,Размер X
 TR_SIZE_Y,Size Y,Размер Y
 TR_SMOOTH_ITERATIONS,Smoothing Iterations,Итерации сглаживания
 TR_SNAP_DRAG,Drag Snap,Привязка перетаскивания
+TR_JIGGLE_STIFFNESS,Jiggle Stiffness (0 = off),Жёсткость тряски (0 = выкл.)
+TR_JIGGLE_DAMPING,Jiggle Damping,Затухание тряски
 TR_SNAP_OUT_OF_BOUNDS,Snap Out of Bounds,Привязка вне зоны действия
 TR_SNAP_ROT,Snap Rotation,Привязка вращения
 TR_SNAP_SCL,Snap Scale,Привязка масштаба

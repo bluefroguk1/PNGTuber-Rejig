@@ -23,6 +23,7 @@ func _ready() -> void:
 	await test_cycle_hotkeys()
 	test_fps()
 	await test_idle_animation()
+	await test_jiggle()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
 	get_tree().quit(1 if failures else 0)
 
@@ -335,6 +336,32 @@ func test_idle_animation() -> void:
 	box.button_pressed = true
 	check(sprite.states[0].idle_cancel_on_talk == true, "the checkbox is stored in the layer's state")
 	Global.deselect.emit()
+	await clear()
+
+
+func test_jiggle() -> void:
+	var sprite := add_sprite(Vector2.ZERO)
+	await get_tree().create_timer(0.1).timeout
+	var movements: Node = sprite.get_node("%Movements")
+	var dragger: Node2D = sprite.get_node("%Dragger")
+	var home: Vector2 = sprite.get_node("%Rotation").global_position
+	sprite.sprite_data.merge({jiggle_stiffness = 30.0, jiggle_damping = 20.0}, true)
+	# Step the spring by hand so the result does not depend on frame rate.
+	movements.set_physics_process(false)
+	movements.last_wobble_pos = Vector2.ZERO
+	dragger.global_position = home + Vector2(0, 50)
+	var lowest := 0.0
+	var highest := 0.0
+	for i in 300:
+		movements.drag(0.0)
+		lowest = minf(lowest, dragger.global_position.y - home.y)
+		if i > 200:
+			highest = maxf(highest, absf(dragger.global_position.y - home.y))
+	check(lowest < -5.0, "a jiggling layer overshoots its rest position", lowest)
+	check(highest < 0.5, "and then settles", highest)
+	sprite.sprite_data.jiggle_stiffness = 0.0
+	movements.drag(0.0)
+	check(movements.jiggle_velocity == Vector2.ZERO, "stiffness 0 turns the spring off")
 	await clear()
 
 
