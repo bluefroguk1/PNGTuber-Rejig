@@ -25,10 +25,22 @@ func _physics_process(delta):
 		ref_data_normal = actor.referenced_data_normal.animated_frames
 		
 	if actor.referenced_data.is_apng or actor.referenced_data.img_animated:
-		if !played_once:
+		var idle : bool = actor.get_value("idle_anim")
+		var reaction : Node = actor.get_node("%ReactionConfig")
+		# An idle layer rests on its first frame between plays.
+		if idle and !reaction.idle_playing:
+			if len(ref_data) > 0:
+				sprite_node.texture.set_diffuse_texture.call_deferred(ref_data[0].texture)
+				if sprite_node.texture.normal_texture != null and len(ref_data_normal) > 0:
+					sprite_node.texture.set_normal_texture.call_deferred(ref_data_normal[0].texture)
+			return
+		if idle or !played_once:
 			if len(ref_data) == 0:
 				return
 			if index >= len(ref_data):
+				if idle:
+					reaction.idle_playing = false
+					return
 				if actor.get_value("one_shot"):
 					played_once = true
 					return

@@ -74,6 +74,68 @@ sp_type = ""
 seen_type = "Comment"
 value_to_update = "should_reset_state"
 
+[node name="IdleGrid" type="GridContainer" parent="VBoxContainer" unique_id=1801230001]
+layout_mode = 2
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="IdleAnimation" type="CheckBox" parent="VBoxContainer/IdleGrid" unique_id=1801230002]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "TR_IDLE_ANIMATION_TOOLTIP"
+theme_override_font_sizes/font_size = 14
+text = "TR_IDLE_ANIMATION"
+script = ExtResource("4_ryas8")
+sp_type = ""
+seen_type = "Comment"
+value_to_update = "idle_anim"
+
+[node name="IdleCancelOnTalk" type="CheckBox" parent="VBoxContainer/IdleGrid" unique_id=1801230003]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "TR_IDLE_CANCEL_ON_TALK_TOOLTIP"
+theme_override_font_sizes/font_size = 14
+text = "TR_IDLE_CANCEL_ON_TALK"
+script = ExtResource("4_ryas8")
+sp_type = ""
+seen_type = "Comment"
+value_to_update = "idle_cancel_on_talk"
+
+[node name="IdleQuiet" parent="VBoxContainer" unique_id=1801230004 instance=ExtResource("4_3iye5")]
+unique_name_in_owner = true
+layout_mode = 2
+sp_type = ""
+label_text = "TR_IDLE_QUIET"
+mini_value = 0.0
+max_value = 600.0
+step = 0.5
+value = 10.0
+value_to_update = "idle_quiet"
+
+[node name="IdleMin" parent="VBoxContainer" unique_id=1801230005 instance=ExtResource("4_3iye5")]
+unique_name_in_owner = true
+layout_mode = 2
+sp_type = ""
+label_text = "TR_IDLE_MIN"
+mini_value = 0.5
+max_value = 600.0
+step = 0.5
+value = 5.0
+value_to_update = "idle_min"
+
+[node name="IdleMax" parent="VBoxContainer" unique_id=1801230006 instance=ExtResource("4_3iye5")]
+unique_name_in_owner = true
+layout_mode = 2
+sp_type = ""
+label_text = "TR_IDLE_MAX"
+mini_value = 0.5
+max_value = 600.0
+step = 0.5
+value = 20.0
+value_to_update = "idle_max"
+
 [node name="Sp4" type="HSeparator" parent="VBoxContainer" unique_id=838824960]
 layout_mode = 2
 theme_override_constants/separation = 5

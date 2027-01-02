@@ -5,6 +5,10 @@ extends Node
 var currently_speaking : bool = false
 var blinking : bool = false
 var tween : Tween
+## Idle animation: true while a play-through is running.
+var idle_playing : bool = false
+## Seconds until the next play, negative while the countdown is not running.
+var idle_wait : float = -1.0
 
 func _ready() -> void:
 	Global.speaking.connect(speaking)
@@ -16,7 +20,8 @@ func _ready() -> void:
 	await  get_tree().physics_frame
 	not_speaking()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	tick_idle(delta)
 	var gazing_l = Vector2(0, 0)
 	var gazing_r = Vector2(0, 0)
 	if Tracker.working && actor.sprite_data.follow_eye != 0:
@@ -158,6 +163,34 @@ func _process(_delta: float) -> void:
 			%Sprite2D.visible = true
 			actor.was_active_before = true
 	'''
+
+func tick_idle(delta : float) -> void:
+	if actor.sprite_type == "Comment" or actor.sprite_type == "Mesh":
+		return
+	if !actor.get_value("idle_anim") or (currently_speaking and actor.get_value("idle_cancel_on_talk")):
+		if idle_playing and actor.sprite_type == "Sprite2D":
+			%Sprite2D.frame = 0
+		idle_playing = false
+		idle_wait = -1.0
+		return
+	# The gap is counted from the end of one play to the start of the next.
+	if idle_playing:
+		return
+	if idle_wait < 0.0:
+		idle_wait = actor.get_value("idle_quiet")
+	idle_wait -= delta
+	if idle_wait > 0.0:
+		return
+	idle_wait = randf_range(actor.get_value("idle_min"), actor.get_value("idle_max"))
+	idle_playing = true
+	animation_handler.index = 0
+	animation_handler.dt = 0.0
+	if actor.sprite_type == "Sprite2D":
+		%Sprite2D.frame = 0
+		# A finished One Shot leaves the frame timer stopped.
+		var frames : Timer = actor.get_node("Animation")
+		if frames.is_stopped():
+			frames.start()
 
 func update_to_mode_change(mode : int):
 	match mode:

@@ -72,9 +72,17 @@ func animation():
 			%Sprite2D.hframes = get_value("hframes")
 			%Sprite2D.vframes = get_value("vframes")
 			if get_value("hframes") > 1 or get_value("vframes") > 1:
-				if get_value("one_shot") &&  %Sprite2D.frame == (get_value("hframes")*get_value("vframes")) - 1:
+				if get_value("idle_anim"):
+					# Rest on the first frame, run through the sheet once when asked.
+					var next : int = %Sprite2D.frame + 1
+					if !%ReactionConfig.idle_playing or next >= get_value("hframes") * get_value("vframes"):
+						%ReactionConfig.idle_playing = false
+						next = 0
+					%Sprite2D.frame = next
+				elif get_value("one_shot") &&  %Sprite2D.frame == (get_value("hframes")*get_value("vframes")) - 1:
 					return
-				%Sprite2D.frame = wrapi(%Sprite2D.frame + 1, 0, (get_value("hframes")*get_value("vframes")))
+				else:
+					%Sprite2D.frame = wrapi(%Sprite2D.frame + 1, 0, (get_value("hframes")*get_value("vframes")))
 			else:
 				%Sprite2D.frame = 0
 

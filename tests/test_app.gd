@@ -22,6 +22,7 @@ func _ready() -> void:
 	await test_cycles()
 	await test_cycle_hotkeys()
 	test_fps()
+	await test_idle_animation()
 	print("%d check(s) failed" % failures if failures else "All checks passed")
 	get_tree().quit(1 if failures else 0)
 
@@ -262,6 +263,79 @@ func test_fps() -> void:
 	script.match_fps(10)
 	check(option.get_item_text(option.selected) == "12", "an old value of 10 shows as 12")
 	popup.queue_free()
+
+
+func test_idle_animation() -> void:
+	var sprite := add_sprite(Vector2.ZERO)
+	var reaction: Node = sprite.get_node("%ReactionConfig")
+	var sheet: Sprite2D = sprite.get_node("%Sprite2D")
+	var timer: Timer = sprite.get_node("Animation")
+	sprite.sprite_data.merge({hframes = 3, idle_anim = true, idle_quiet = 2.0, idle_min = 5.0, idle_max = 5.0}, true)
+	sprite.animation()
+	# Step the timers by hand so the result does not depend on frame rate.
+	reaction.set_process(false)
+	timer.stop()
+	reaction.currently_speaking = false
+	reaction.idle_playing = false
+	reaction.idle_wait = -1.0
+	sprite.animation()
+	timer.stop()
+	check(sheet.frame == 0, "an idle layer rests on its first frame")
+	reaction.tick_idle(1.9)
+	check(!reaction.idle_playing, "nothing plays before the first wait is over")
+	reaction.tick_idle(0.2)
+	check(reaction.idle_playing and !timer.is_stopped(), "the idle animation starts after it")
+	var seen := []
+	for i in 4:
+		sprite.animation()
+		seen.append(sheet.frame)
+	check(seen == [1, 2, 0, 0] and !reaction.idle_playing, "it plays once and rests again", seen)
+	reaction.tick_idle(4.9)
+	check(!reaction.idle_playing, "the gap is kept between plays")
+	reaction.tick_idle(0.2)
+	sprite.animation()
+	reaction.currently_speaking = true
+	reaction.tick_idle(0.1)
+	check(!reaction.idle_playing and sheet.frame == 0 and reaction.idle_wait < 0.0, "talking cancels it and restarts the countdown")
+	sprite.sprite_data.idle_cancel_on_talk = false
+	reaction.tick_idle(0.1)
+	reaction.tick_idle(2.0)
+	check(reaction.idle_playing, "with cancel off it plays while talking")
+	timer.stop()
+
+	# The same layer with a GIF or APNG instead of a sheet.
+	var data := ImageData.new()
+	data.img_animated = true
+	for i in 3:
+		var frame := AnimatedFrame.new()
+		frame.texture = ImageTexture.create_from_image(Image.create_empty(4 + i, 4, false, Image.FORMAT_RGBA8))
+		frame.duration = 0.1
+		data.animated_frames.append(frame)
+	sprite.referenced_data = data
+	var player: AnimatedSpriteTexture = sprite.get_node("%AnimatedSpriteTexture")
+	player.set_physics_process(false)
+	reaction.idle_playing = false
+	player._physics_process(0.5)
+	await get_tree().process_frame
+	check(sheet.texture.diffuse_texture == data.animated_frames[0].texture, "an idle GIF rests on its first frame")
+	reaction.idle_wait = 0.0
+	reaction.tick_idle(0.1)
+	var widths := []
+	for i in 5:
+		player._physics_process(0.1)
+		await get_tree().process_frame
+		widths.append(sheet.texture.diffuse_texture.get_width())
+	check(widths == [4, 5, 6, 6, 4] and !reaction.idle_playing, "an idle GIF plays once and rests again", widths)
+
+	Global.held_sprites.assign([sprite])
+	Global.reinfo.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var box: CheckBox = Global.main.find_child("IdleCancelOnTalk", true, false)
+	box.button_pressed = true
+	check(sprite.states[0].idle_cancel_on_talk == true, "the checkbox is stored in the layer's state")
+	Global.deselect.emit()
+	await clear()
 
 
 func test_cycle_hotkeys() -> void:
